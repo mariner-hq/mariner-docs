@@ -1,0 +1,122 @@
+# Downloads
+
+Mariner can save a media item in two ways: the original file, or a prepared
+copy that plays on the destination device.
+
+## Original file
+
+```
+GET /api/v1/items/{id}/download/original
+```
+
+The source file is streamed as an attachment with range support. Nothing is
+transcoded or cached, so this is a byte-exact save. Authorization is the same
+as any item read: library grant and parental ceiling. A hidden item returns the
+same `404` as a missing one.
+
+Use this when the destination can already play the source.
+
+## Prepared copy
+
+```
+POST /api/v1/items/{id}/download
+{
+  "device_id": "...",
+  "tier": "1080p",
+  "subtitle_track_id": "..."
+}
+```
+
+The request returns `202` and creates a download row plus a transcode job. The
+worker writes to a `.part` file, reports progress, and renames it when
+complete. A partial file is never served.
+
+Quality tiers come from the source-aware HLS ladder. Video codec options are
+probed against the running build: H.264 always, HEVC and AV1 when the GPU or a
+software encoder can produce them. The container follows the codec: MP4 with
+AAC, or WebM with Opus. Hardware encoding is used when it is available and
+falls back to software for a codec the device cannot encode.
+
+An optional subtitle track can be burned into the copy. It must be an existing
+track on the item.
+
+### Lifecycle
+
+```
+queued -> preparing -> ready
+                    -> failed
+                    -> cancelled
+```
+
+- A copy parked because a live transcode is running shows as **waiting** and
+  proceeds after a grace period.
+- Cancel stops the worker. Retry reuses the same row and keeps the attempt
+  history.
+- Ready copies expire after `downloads.ttl_seconds`, default 24 hours.
+- When the global cache budget is exceeded, the oldest ready copies are
+  evicted first.
+
+### Admission
+
+Before a job is enqueued, Mariner estimates the output size, checks free disk
+space, checks the global cache budget, and checks the per-user cap. The actual
+size is checked again at completion.
+
+- `max_in_flight_per_user` defaults to 4. A fifth new request returns `429`,
+  so one account cannot occupy the queue.
+- `max_bytes_per_user` defaults to 50 GiB.
+- `min_free_bytes` defaults to 2 GiB. A copy is refused rather than consuming
+  the last free space.
+- `max_cache_bytes` defaults to 100 GiB.
+
+An existing copy for the same user, item, and rendition is reused instead of
+re-encoded.
+
+## Configuration
+
+```toml
+[downloads]
+cache_dir = "./data/downloads"
+ttl_seconds = 86400
+max_concurrent = 1
+max_in_flight_per_user = 4
+threads = 0
+max_bytes_per_user = 53687091200
+min_free_bytes = 2147483648
+max_cache_bytes = 107374182400
+```
+
+Byte caps can also be edited from **Admin → Settings → Downloads**, where they
+are entered in GiB. Most download limits apply without a restart; concurrency
+does not.
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/v1/items/{id}/download/options` | Available tiers for this item |
+| `POST /api/v1/items/{id}/download` | Create a prepared copy |
+| `GET /api/v1/downloads` | The caller's downloads |
+| `GET /api/v1/downloads/{id}/file` | Serve a ready copy, `409` until ready |
+| `DELETE /api/v1/downloads/{id}` | Delete a download |
+| `POST /api/v1/downloads/{id}/cancel` | Cancel a running job |
+| `POST /api/v1/downloads/{id}/retry` | Retry a failed job |
+
+Progress is also delivered over the event stream as `download.updated`, scoped
+to the account that owns the download.
+
+## Limits
+
+- One prepared copy is one transcode. On a small server, a download competes
+  with playback for CPU and GPU slots.
+- Burn-in requires a text subtitle track. Bitmap tracks are not supported.
+- There is no download queue UI for guests. Guest links stream; they do not
+  download.
+- Cache sweeps only remove files that match the download service's own naming
+  pattern, so a misconfigured cache directory cannot delete unrelated files.
+
+## Related
+
+- [Playback and streaming](/features/playback)
+- [Subtitles](/features/subtitles)
+- [Configuration reference](/reference/configuration#downloads)

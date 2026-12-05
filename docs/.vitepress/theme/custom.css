@@ -1,0 +1,361 @@
+/*
+ * Mariner documentation theme.
+ *
+ * Palette and type mirror themes/mariner-dark.json and
+ * themes/mariner-light.json in the server repo. The dark canvas is the
+ * default product look: near-black surfaces, soft lavender primary, and the
+ * sea-glass accent. Button colours are set explicitly so the primary action
+ * uses the same light-on-dark treatment as the app.
+ */
+
+:root {
+  --vp-c-brand-1: #0f766e;
+  --vp-c-brand-2: #115e59;
+  --vp-c-brand-3: #14b8a6;
+  --vp-c-brand-soft: rgba(15, 118, 110, 0.12);
+
+  --vp-c-bg: #f8fafc;
+  --vp-c-bg-alt: #f1f5f9;
+  --vp-c-bg-soft: #f1f5f9;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-text-1: #0f172a;
+  --vp-c-text-2: #475569;
+  --vp-c-text-3: #64748b;
+  --vp-c-divider: #cbd5e1;
+  --vp-c-border: #cbd5e1;
+  --vp-c-gutter: #e2e8f0;
+
+  --vp-nav-bg-color: rgba(248, 250, 252, 0.86);
+  --vp-sidebar-bg-color: #f8fafc;
+  --vp-code-block-bg: #f1f5f9;
+  --vp-code-color: #0f766e;
+  --vp-custom-block-tip-border: #0f766e;
+  --vp-custom-block-tip-bg: rgba(15, 118, 110, 0.08);
+  --vp-font-family-base: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --vp-font-family-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Matches the app's accent button and active nav pill: sea-glass with dark ink. */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: #115e59;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: #0f766e;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #ffffff;
+  --vp-button-brand-active-bg: #0b4f4a;
+
+  --vp-button-alt-border: #cbd5e1;
+  --vp-button-alt-text: #0f172a;
+  --vp-button-alt-bg: transparent;
+  --vp-button-alt-hover-border: #94a3b8;
+  --vp-button-alt-hover-text: #0f172a;
+  --vp-button-alt-hover-bg: #f1f5f9;
+  --vp-button-alt-active-border: #64748b;
+  --vp-button-alt-active-text: #0f172a;
+  --vp-button-alt-active-bg: #e2e8f0;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0f766e 20%, #0369a1 80%);
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: blur(48px);
+}
+
+.dark {
+  --vp-c-brand-1: #2dd4bf;
+  --vp-c-brand-2: #5eead4;
+  --vp-c-brand-3: #14b8a6;
+  --vp-c-brand-soft: rgba(45, 212, 191, 0.14);
+
+  --vp-c-bg: #131314;
+  --vp-c-bg-alt: #1b1b1d;
+  --vp-c-bg-soft: #201f21;
+  --vp-c-bg-elv: #201f21;
+  --vp-c-text-1: #e5e2e3;
+  --vp-c-text-2: #c6c6cc;
+  --vp-c-text-3: #9a9aa2;
+  --vp-c-divider: #45474c;
+  --vp-c-border: #45474c;
+  --vp-c-gutter: #1b1b1d;
+
+  --vp-nav-bg-color: rgba(19, 19, 20, 0.86);
+  --vp-sidebar-bg-color: #131314;
+  --vp-code-block-bg: #1b1b1d;
+  --vp-code-color: #5eead4;
+  --vp-custom-block-tip-border: #2dd4bf;
+  --vp-custom-block-tip-bg: rgba(45, 212, 191, 0.08);
+
+  /* App accent: sea-glass surface with dark ink, like the active nav pill. */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #2a3040;
+  --vp-button-brand-bg: #14b8a6;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #2a3040;
+  --vp-button-brand-hover-bg: #2dd4bf;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #2a3040;
+  --vp-button-brand-active-bg: #0d9488;
+
+  /* The app's secondary button: a glass outline on the dark canvas. */
+  --vp-button-alt-border: rgba(255, 255, 255, 0.16);
+  --vp-button-alt-text: #e5e2e3;
+  --vp-button-alt-bg: rgba(255, 255, 255, 0.05);
+  --vp-button-alt-hover-border: rgba(255, 255, 255, 0.28);
+  --vp-button-alt-hover-text: #ffffff;
+  --vp-button-alt-hover-bg: rgba(255, 255, 255, 0.1);
+  --vp-button-alt-active-border: rgba(255, 255, 255, 0.32);
+  --vp-button-alt-active-text: #ffffff;
+  --vp-button-alt-active-bg: rgba(255, 255, 255, 0.14);
+
+  --vp-home-hero-name-background: linear-gradient(120deg, #2dd4bf 20%, #7fd3ff 80%);
+  --vp-home-hero-image-background-image: linear-gradient(
+    -45deg,
+    rgba(45, 212, 191, 0.3) 50%,
+    rgba(127, 211, 255, 0.24) 50%
+  );
+}
+
+/* Home */
+
+.VPHero .name {
+  letter-spacing: -0.02em;
+}
+
+.VPHero .VPButton {
+  border-radius: 12px;
+}
+
+.VPHero .text {
+  letter-spacing: -0.01em;
+}
+
+.VPHero .tagline {
+  color: var(--vp-c-text-2);
+  line-height: 1.6;
+}
+
+.VPFeature {
+  background: var(--vp-c-bg-soft);
+  border-color: var(--vp-c-border);
+}
+
+.dark .VPFeature {
+  background: #1b1b1d;
+}
+
+.VPFeature .title {
+  color: var(--vp-c-text-1);
+}
+
+/* Content */
+
+.vp-doc h1 {
+  letter-spacing: -0.02em;
+}
+
+.vp-doc h2 {
+  border-top-color: var(--vp-c-divider);
+}
+
+.vp-doc a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.vp-doc table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.vp-doc th {
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc th,
+.vp-doc td {
+  overflow-wrap: anywhere;
+}
+
+.vp-doc th code,
+.vp-doc td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Resizable reference tables: stay inside the content column, wrap long
+   code, and let a reader drag a column boundary to rebalance widths. */
+
+.vp-doc .table-scroll {
+  max-width: 100%;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.vp-doc .resizable-table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  table-layout: auto;
+}
+
+.vp-doc .resizable-table th,
+.vp-doc .resizable-table td {
+  overflow-wrap: anywhere;
+}
+
+.vp-doc .resizable-table th code,
+.vp-doc .resizable-table td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.vp-doc .resizable-th {
+  position: relative;
+}
+
+.vp-doc .col-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  z-index: 2;
+  width: 10px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.vp-doc .col-resizer::after {
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--vp-c-divider);
+  content: '';
+  opacity: 0.45;
+  transition:
+    opacity 0.15s,
+    background-color 0.15s;
+}
+
+.vp-doc .resizable-th:hover .col-resizer::after,
+.vp-doc .col-resizer:focus-visible::after {
+  background: var(--vp-c-brand-1);
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .vp-doc .col-resizer {
+    display: none;
+  }
+
+  .vp-doc .resizable-table {
+    min-width: 640px;
+  }
+}
+
+.vp-doc tr:nth-child(2n) {
+  background: transparent;
+}
+
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
+}
+
+/* Theme gallery */
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.theme-grid figure {
+  margin: 0;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--vp-c-bg-soft);
+}
+
+.theme-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.theme-grid figcaption {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: var(--vp-c-text-2);
+  border-top: 1px solid var(--vp-c-border);
+}
+
+@media (max-width: 640px) {
+  .theme-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* API launch card */
+
+.api-launch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 24px 0;
+  padding: 20px 22px;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.api-launch strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--vp-c-text-1);
+  font-size: 1rem;
+}
+
+.api-launch p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.api-launch a {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: 12px;
+  background: #115e59;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.api-launch a:hover {
+  background: #0f766e;
+}
+
+.dark .api-launch a {
+  background: #14b8a6;
+  color: #2a3040;
+}
+
+.dark .api-launch a:hover {
+  background: #2dd4bf;
+}
+
+@media (max-width: 640px) {
+  .api-launch {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

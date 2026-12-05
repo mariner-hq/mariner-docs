@@ -1,0 +1,15 @@
+{
+  "name": "mariner-docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:sync-api": "node scripts/sync-api.mjs"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}
