@@ -81,6 +81,9 @@ Requires a binary built with the `telemetry` feature.
 Providers are configured per library type:
 
 ```toml
+[providers.tvmaze]
+enabled = false
+
 [providers.movie]
 match_providers = [{ name = "tmdb", key = "..." }, { name = "tvdb" }]
 field_enrichers = [{ name = "wikipedia" }]
@@ -94,11 +97,21 @@ match_providers = [{ name = "musicbrainz" }, { name = "itunes" }]
 field_enrichers = [{ name = "wikipedia" }]
 ```
 
-`match_providers` are tried in order. The first successful match wins, and the
-next provider is tried only on a miss or an empty result. `field_enrichers`
-always run and merge fields.
+`match_providers` are tried in order. The first confident match wins, and the
+next provider is tried on a miss or an empty result. A `429` rate limit cools
+that provider down for about 60 seconds and falls through instead of aborting
+the resolve; a provider error or invalid credentials still aborts it.
+`field_enrichers` always run and merge fields.
 
-Provider keys can also be set with `MARINER_PROVIDERS__<NAME>__KEY`.
+| Field | Default | Meaning |
+|---|---|---|
+| `providers.tvmaze.enabled` | `false` | Opt-in keyless TV-only fallback, always appended last to the TV chain and never to the movie chain |
+
+TMDb expects an API Read Access Token (v4 Bearer token); TVDb expects a v4
+project API key; a TVDb subscriber PIN is not supported yet. Provider keys can
+also be set with `MARINER_PROVIDERS__<NAME>__KEY`. Provider keys and enabled
+toggles are hot: changes are validated before saving, apply without a restart,
+and a rejected key returns `422` without being stored.
 
 ## Subtitles
 

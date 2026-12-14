@@ -105,8 +105,8 @@ An explicit path must exist. The default `/app/mariner.toml` is optional.
 | `MARINER_LIBRARIES` | empty | Semicolon-separated library roots |
 | `MARINER_DATABASE__PATH` | `./data/mariner.db` | Main SQLite file |
 | `MARINER_LOGGING__FORMAT` | `text` | Use `json` for container logs |
-| `MARINER_PROVIDERS__TMDB__KEY` | none | TMDb API key |
-| `MARINER_PROVIDERS__TVDB__KEY` | none | TVDb API key |
+| `MARINER_PROVIDERS__TMDB__KEY` | none | TMDb API Read Access Token (v4 Bearer token) |
+| `MARINER_PROVIDERS__TVDB__KEY` | none | TVDb v4 project API key |
 | `MALLOC_ARENA_MAX` | `2` | glibc arena cap, clamped to 2 to 8 |
 
 The full list is in the [configuration reference](/reference/configuration).

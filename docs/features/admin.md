@@ -17,7 +17,7 @@ to administrators.
 | Storage | Bytes by library and cache, data directory gauge |
 | Backups | Create, download, delete, restore |
 | Duplicates | Identity-first duplicate groups and a persisted resolve action |
-| Health | Missing files, missing metadata, needs review, manual provider search |
+| Health | Missing files, missing metadata, unmatched, needs review, manual provider search |
 | Shares | Guest tokens, revoke or delete |
 | Devices | Browser and app installations, sign out |
 | Settings | Every editable setting with source and restart flag |
@@ -70,6 +70,8 @@ keeps failing. A scan schedule created from a library page is the same row as a
 - **Missing files.** Items whose file disappeared.
 - **Missing metadata.** Items with no provider match, grouped by item, season,
   or show.
+- **Unmatched without artwork.** Presentable items and shows with no provider
+  match and no poster or backdrop.
 - **Needs review.** Low-confidence matches and filename-title fallbacks.
 
 A manual match can search a provider by title or take a provider id directly.
@@ -95,6 +97,12 @@ returns `422`.
 
 Settings that need a restart show a badge after you save them, next to the
 "changes saved" message. The badge does not appear before you change anything.
+
+Provider keys and provider enabled toggles apply immediately. Provider key
+fields include a **Test key** button. Saving a key that the provider rejects
+returns `422` and does not store it; a transient validation failure stores the
+key and logs a warning for retry. Provider keys stay write-only and are redacted
+from events and logs.
 
 ## Webhooks
 

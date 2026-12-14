@@ -102,20 +102,25 @@ transcode command and encoder error.
 - The library type matches the content. A movie library does not create TV
   shows.
 - The files have a usable title. Numeric-only filenames are skipped.
-- Check **Admin → Health** for missing files and **Needs review** for items
-  whose metadata match failed.
+- Check **Admin → Health** for missing files, **Needs review**, and
+  **Unmatched without artwork** for items whose metadata match failed.
 
 ## Metadata is missing or wrong
 
-Open **Admin → Health → Needs review**. Use the manual search to find the
+Open **Admin → Health → Needs review**, or **Unmatched without artwork** for
+items with no provider match and no artwork. Use the manual search to find the
 right title or paste a provider id, then apply it. A manual match survives a
-rescan.
+rescan. The **Unmatched without artwork** filter is also available in library
+browse and search.
 
 Common causes:
 
 - The filename has an unusual title or a non-Latin script.
 - The release year is missing and the provider returns several matches.
-- The item is not enriched because no provider key is configured.
+- The item is not enriched because no provider key is configured. Without a
+  key, items still appear with filename titles and play; the home screen
+  explains when items exist but nothing has artwork. Add a key under
+  **Admin → Settings → Enrichment**.
 
 ## A guest link stopped working
 
