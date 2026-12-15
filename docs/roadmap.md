@@ -10,7 +10,8 @@ media servers.
 
 **Shipped:** scanning and metadata, direct play, remux, software and hardware
 transcoding, subtitles, adaptive HLS, trickplay, downloads, resume, smart
-playlists, skip intro and credits, backup and restore, scheduled jobs, a
+playlists, skip intro and credits, backup and restore, scheduled jobs, guided
+provider setup, TVmaze fallback, scheduled metadata and artwork refresh, a
 one-click setup flow, watch stats, duplicate review, onboarding, and themes.
 
 **Next:** multi-language UI with locale detection, a Plex, Jellyfin, and Emby
@@ -25,7 +26,7 @@ player, and mark-watched.
 
 **Shipped:** open-source licensing, public API documentation, technical info
 with real codec and profile data, an honest memory audit, transcode reasons,
-and metadata match confidence.
+metadata match confidence, and provider attribution.
 
 **Next:** a live transcode dashboard, two-factor authentication, and
 notifications.
@@ -58,8 +59,8 @@ pre-resume summary, and recommendation work.
 **Goal:** the long investments that separate a project from a server you trust
 with years of media.
 
-**Shipped:** the provider gateway, Docker and single-binary packaging, webhooks
-and the activity feed, the HLS session lifecycle, the browse query engine, full
+**Shipped:** the provider gateway, hot provider configuration, Docker and
+single-binary packaging, webhooks and the activity feed, the HLS session lifecycle, the browse query engine, full
 text search, metadata editing, duplicate review, device management, the job
 queue, the downloads overhaul, and user profiles.
 

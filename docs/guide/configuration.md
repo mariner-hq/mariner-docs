@@ -25,8 +25,11 @@ port = 7797
 path = "/var/lib/mariner/mariner.db"
 backups_dir = "/var/lib/mariner/backups"
 
+[providers.tvmaze]
+enabled = false
+
 [providers.movie]
-match_providers = [{ name = "tmdb", key = "your-tmdb-key" }]
+match_providers = [{ name = "tmdb", key = "your-tmdb-read-access-token" }]
 
 [hardware.encoding]
 enabled = true
@@ -71,9 +74,16 @@ Boolean values accept `true` and `false`. Numbers are parsed as numbers.
 
 ## Provider keys
 
-TMDb and TVDb require a key. MusicBrainz, iTunes, and Wikipedia are keyless.
+TMDb and TVDb require a key. TMDb expects the **API Read Access Token (v4)**
+sent as a Bearer token; TVDb expects a **v4 project API key**. MusicBrainz,
+iTunes, and Wikipedia are keyless. TVmaze is keyless, TV-only, and off by
+default; enable it with `[providers.tvmaze] enabled = true` and it is tried
+last for TV shows only, never for movies.
 
 ```toml
+[providers.tvmaze]
+enabled = false
+
 [providers.movie]
 match_providers = [{ name = "tmdb", key = "..." }, { name = "tvdb" }]
 field_enrichers = [{ name = "wikipedia" }]
@@ -89,17 +99,21 @@ field_enrichers = [{ name = "wikipedia" }]
 
 Keys are secrets. They are never returned by the API. They are stored in the
 server database when set through the admin UI, so restrict access to the data
-directory and its backups.
+directory and its backups. Saving a key validates it first and applies the
+provider change without a restart; see the
+[configuration reference](/reference/configuration#providers) for the exact
+rules.
 
 ## What applies immediately
 
-Most settings apply as soon as they are saved. These are read once at startup
-and need a restart:
+Most settings apply as soon as they are saved, including provider keys and
+enabled toggles. These are read once at startup and need a restart:
 
 - Database paths and pool sizes.
 - Hardware acceleration toggles and device selection.
 - HLS concurrency and codec selection.
 - Remux and download concurrency.
+- Metadata language.
 - The telemetry section.
 - OIDC configuration.
 

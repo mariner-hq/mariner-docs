@@ -10,7 +10,7 @@ The image is published as:
 ghcr.io/mariner-hq/mariner-app
 ```
 
-Pin a release tag such as `0.1.0` in production. The `latest` tag follows the
+Pin a release tag such as `0.3.0` in production. The `latest` tag follows the
 main branch and is not a stable reference.
 
 ## What is in the image
@@ -31,7 +31,7 @@ ffmpeg artifact and is not available yet.
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.1.0
+    image: ghcr.io/mariner-hq/mariner-app:0.3.0
     container_name: mariner
     ports:
       - "7797:7797"
@@ -89,7 +89,7 @@ docker run -d \
   -v /srv/mariner.toml:/app/mariner.toml:ro \
   -v /srv/media:/media:ro \
   -v mariner-data:/app/data \
-  ghcr.io/mariner-hq/mariner-app:0.1.0
+  ghcr.io/mariner-hq/mariner-app:0.3.0
 ```
 
 An explicit path must exist. The default `/app/mariner.toml` is optional.
@@ -105,8 +105,8 @@ An explicit path must exist. The default `/app/mariner.toml` is optional.
 | `MARINER_LIBRARIES` | empty | Semicolon-separated library roots |
 | `MARINER_DATABASE__PATH` | `./data/mariner.db` | Main SQLite file |
 | `MARINER_LOGGING__FORMAT` | `text` | Use `json` for container logs |
-| `MARINER_PROVIDERS__TMDB__KEY` | none | TMDb API key |
-| `MARINER_PROVIDERS__TVDB__KEY` | none | TVDb API key |
+| `MARINER_PROVIDERS__TMDB__KEY` | none | TMDb API Read Access Token (v4 Bearer token) |
+| `MARINER_PROVIDERS__TVDB__KEY` | none | TVDb v4 project API key |
 | `MALLOC_ARENA_MAX` | `2` | glibc arena cap, clamped to 2 to 8 |
 
 The full list is in the [configuration reference](/reference/configuration).
@@ -132,7 +132,7 @@ Compose:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.1.0
+    image: ghcr.io/mariner-hq/mariner-app:0.3.0
     deploy:
       resources:
         reservations:
@@ -166,7 +166,7 @@ container also needs the group id:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.1.0
+    image: ghcr.io/mariner-hq/mariner-app:0.3.0
     devices:
       - /dev/dri:/dev/dri
     group_add:

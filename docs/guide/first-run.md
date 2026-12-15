@@ -29,13 +29,21 @@ requests.
 
 ## The setup wizard
 
-The wizard has three steps:
+The wizard has four steps:
 
 1. **Welcome.** Confirms the server is reachable.
-2. **Folders.** Lists candidate media folders under `/media`, `/mnt`, and
+2. **Providers.** Optional metadata setup. Providers are grouped by media type:
+   TMDb is recommended with its API Read Access Token (v4) and signup link;
+   TVDb is an advanced, project-scoped v4 key (a subscriber PIN is not
+   supported yet); the TVmaze TV-only fallback is an opt-in toggle; MusicBrainz,
+   iTunes, and Wikipedia are included and keyless. Keyed providers have a
+   **Test key** button, and entered keys are validated before saving. **Skip
+   for now** advances to Folders, so a keyless install still works with
+   filename titles and an honest home screen.
+3. **Folders.** Lists candidate media folders under `/media`, `/mnt`, and
    `/srv/media`, plus configured roots, and guesses each one's type. Select the
    folders to add as libraries, then continue.
-3. **Scan.** Starts a scan for every new library and shows progress.
+4. **Scan.** Starts a scan for every new library and shows progress.
 
 The wizard is entry-only. Once at least one library exists, `/setup` redirects
 to the home page.
@@ -84,19 +92,22 @@ files that disappeared are marked missing rather than deleted outright.
 | Storage | Bytes by library and cache, data directory usage |
 | Backups | Create, download, delete, and restore |
 | Duplicates | Review likely duplicates and resolve them |
-| Health | Missing files, missing metadata, needs-review items, provider search |
-| Shares | Guest links, revoke or delete |
+| Import | Bring library data from another server |
+| Media health | Pending metadata, missing files, unmatched items, needs-review items, provider search |
+| Share links | Guest links, revoke or delete |
+| Requests | Inbox for movie and show requests from non-admin users |
 | Devices | Sign out a browser or app installation |
+| Sync | Pair with another Mariner server to mirror libraries and watch state |
 | Settings | Editable server settings with the effective source shown |
 | Appearance | Theme catalogue, import, preview, activate |
 | Webhooks | Create endpoints, send a test delivery |
 
 ## Settings and restarts
 
-Most settings apply immediately. A few are read once at startup, such as the
-database path, hardware acceleration, and HLS concurrency. The admin settings
-card shows a **Restart required** badge after you save one of those, so you
-know a restart is pending.
+Most settings apply immediately, including provider keys and enabled toggles. A
+few are read once at startup, such as the database path, hardware acceleration,
+metadata language, and HLS concurrency. The admin settings card shows a **Restart required** badge
+after you save one of those, so you know a restart is pending.
 
 Settings are layered: built-in defaults, then `mariner.toml`, then
 `MARINER_*` environment variables, then values saved from the admin UI. The

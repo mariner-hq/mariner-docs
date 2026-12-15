@@ -81,6 +81,9 @@ Requires a binary built with the `telemetry` feature.
 Providers are configured per library type:
 
 ```toml
+[providers.tvmaze]
+enabled = false
+
 [providers.movie]
 match_providers = [{ name = "tmdb", key = "..." }, { name = "tvdb" }]
 field_enrichers = [{ name = "wikipedia" }]
@@ -94,11 +97,24 @@ match_providers = [{ name = "musicbrainz" }, { name = "itunes" }]
 field_enrichers = [{ name = "wikipedia" }]
 ```
 
-`match_providers` are tried in order. The first successful match wins, and the
-next provider is tried only on a miss or an empty result. `field_enrichers`
-always run and merge fields.
+`match_providers` are tried in order. The first confident match wins, and the
+next provider is tried on a miss or an empty result. A `429` rate limit cools
+that provider down for about 60 seconds and falls through instead of aborting
+the resolve; a provider error or invalid credentials still aborts it.
+`field_enrichers` always run and merge fields.
 
-Provider keys can also be set with `MARINER_PROVIDERS__<NAME>__KEY`.
+| Field | Default | Meaning |
+|---|---|---|
+| `providers.tvmaze.enabled` | `false` | Opt-in keyless TV-only fallback, always appended last to the TV chain and never to the movie chain |
+
+TMDb expects an API Read Access Token (v4 Bearer token); TVDb expects a v4
+project API key; a TVDb subscriber PIN is not supported yet. Provider keys can
+also be set with `MARINER_PROVIDERS__<NAME>__KEY`. Provider keys and enabled
+toggles are hot and apply without a restart. Saving a key validates it first:
+a rejected key returns `422` and is not stored, while a transient validation
+failure stores the key and logs a warning for retry. Keys are write-only: the
+API never returns them, the UI reports only whether one is set, and logs and
+events redact them.
 
 ## Subtitles
 
@@ -227,6 +243,30 @@ Hardware settings are read at startup. Changing them needs a restart.
 | `probe_timeout_seconds` | `30` | `MARINER_ENRICHMENT__PROBE_TIMEOUT_SECONDS` | ffprobe timeout |
 | `probe_enabled` | `true` | `MARINER_ENRICHMENT__PROBE_ENABLED` | Run technical probing |
 | `metadata_language` | `en-US` | `MARINER_ENRICHMENT__METADATA_LANGUAGE` | BCP 47 language for provider calls |
+
+`metadata_language` is read at startup; changing it needs a restart. Provider
+keys and provider enabled toggles apply immediately without a restart.
+
+## Metadata refresh
+
+| Field | Default | Env | Meaning |
+|---|---|---|---|
+| `[metadata_refresh] enabled` | `true` | `MARINER_METADATA_REFRESH__ENABLED` | Master switch for the scheduled refresh task |
+| `tmdb_max_age_days` | `150` | `MARINER_METADATA_REFRESH__TMDB_MAX_AGE_DAYS` | Refresh TMDb rows older than this many days; `0` disables, maximum `180` |
+| `tvdb_max_age_days` | `0` | `MARINER_METADATA_REFRESH__TVDB_MAX_AGE_DAYS` | Refresh TVDb rows older than this many days; `0` disables |
+| `tvmaze_max_age_days` | `0` | `MARINER_METADATA_REFRESH__TVMAZE_MAX_AGE_DAYS` | Refresh TVmaze rows older than this many days; `0` disables |
+| `batch_size` | `100` | `MARINER_METADATA_REFRESH__BATCH_SIZE` | Rows fetched per database page, 1 to 1000 |
+
+The refresh settings are read at startup from `mariner.toml` or the
+environment and are never clamped. An out-of-range `tmdb_max_age_days` (above
+`180`), a `batch_size` outside `1` to `1000`, a negative value, or a
+non-numeric value is rejected: the server prints a config error and exits
+instead of starting. The TVDb and TVmaze ages accept any non-negative day
+count, and `0` disables a provider's refresh. The `metadata_refresh` task
+schedule (seeded daily at 03:00 UTC) is edited on **Admin → Scheduled tasks**.
+TMDb's API terms limit caching to six months, so `tmdb_max_age_days` is
+bounded at 180. Cached artwork for a provider with a configured max age is
+evicted past that age.
 
 ## Scheduler and jobs
 

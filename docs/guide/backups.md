@@ -9,15 +9,21 @@ backup API.
 Included:
 
 - Libraries and media rows.
-- Users, profiles, sessions, and settings overrides.
+- Users, profiles, and non-secret settings overrides.
 - Playback state, favorites, collections, and playlists.
-- Schedules, share tokens, and backups metadata.
+- Schedules and backups metadata.
 
 Not included:
 
+- Secrets and credentials: provider API keys and other secret settings, session
+  bearer tokens, guest share tokens, and webhook configurations are scrubbed
+  from the snapshot before it is stored or downloaded.
 - `events.db`, the separate activity and event database.
 - Subtitle, HLS, remux, trickplay, download, and image caches.
 - Your media files.
+
+Backups created before 0.3.0 may still contain those secrets; treat them as
+sensitive or delete them after upgrading.
 
 A restore replaces the main database and rolls everything back to the moment of
 the backup. It is not a merge. Anything created after that point is gone,
@@ -47,9 +53,10 @@ curl -fsS -b mariner.cookies \
 
 Backups are written to `database.backups_dir`, which defaults to
 `./data/backups` and is created on first use. Files are named with the server
-name, a UTC timestamp, and `_mariner_backup.db`.
+name, a UTC timestamp, and `_mariner_backup.db`. On Unix the backups directory is
+created with mode `0700`, and backup files and restore markers use mode `0600`.
 
-Backups are manual in 0.1.x. If you want a schedule, create one yourself and
+Backups are manual in 0.3.x. If you want a schedule, create one yourself and
 copy the files off the host. The backups directory normally lives on the same
 volume as the database, so a disk failure takes both.
 
@@ -109,6 +116,16 @@ itself on a bad backup.
 Sign in with the admin account as it existed at the backup point. The restored
 database also restores the old backups list, even though the backup files stay
 on disk.
+
+Secrets depend on when the backup was taken:
+
+- A backup taken with 0.3.0 or later has sessions, guest share links, webhook
+  configurations, and provider API keys scrubbed before it is stored. Recreate
+  those after restoring.
+- A backup taken before 0.3.0 may still contain those live values. After
+  restoring one, sign out existing sessions, revoke or replace guest share
+  links, rotate provider API keys, review webhook configurations, and delete
+  the old backup file.
 
 ## Cancel a pending restore
 

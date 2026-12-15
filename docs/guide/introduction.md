@@ -15,7 +15,7 @@ running.
 | Area | What you get |
 |---|---|
 | Libraries | Movies, TV, and music libraries; incremental scans; NFO import; duplicate review |
-| Metadata | TMDb, TVDb, MusicBrainz, iTunes, and Wikipedia, plus local NFO files |
+| Metadata | TMDb, TVDb, TVmaze, MusicBrainz, iTunes, and Wikipedia, plus local NFO files and scheduled refresh |
 | Playback | Direct play, remux, and adaptive HLS transcoding; hardware encode and decode |
 | Subtitles | Embedded and sidecar text tracks, WebVTT conversion, optional provider search and download |
 | Player | Resume, next up, seek previews, skip intro and credits, chapters, watch parties |
