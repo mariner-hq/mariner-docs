@@ -137,7 +137,11 @@ GET /api/v1/items/{id}/technical-info
 
 It includes container, video and audio codecs, resolution, bit depth, HDR
 metadata, audio channels and sample rate, subtitle tracks, and the decision
-reason. This is the first place to look when a file behaves unexpectedly.
+reason. It also reports the probe verdict as `probe_state` and `probe_attempts`,
+with the raw `probe_error` shown to admins only. When a probe is still pending
+the player waits up to a minute and then shows the failure reason; a terminal
+probe failure is not re-queued on later reads. This is the first place to look
+when a file behaves unexpectedly.
 
 ## Limits
 

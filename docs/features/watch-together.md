@@ -37,6 +37,15 @@ The server updates the shared timeline and broadcasts it to the room.
 The UI names the actor when the room is paused, for example "paused by Sam",
 so a pause is never anonymous.
 
+## Playback history
+
+Playback status is recorded server-side for every connected seat from the party
+timeline. Position and completion are checkpointed about every 10 seconds while
+the room plays, and snapshotted on pause, seek, leave, and disconnect. The party
+player never writes playback state from the browser. Starting a party does not
+clear an existing completed status or play count, and solo playback persistence
+is unchanged.
+
 ## Presence and the disconnect grace
 
 A member is counted as watching only while their player is connected. The

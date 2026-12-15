@@ -1,16 +1,19 @@
 # Single binary
 
-The single binary is the minimal-footprint path. It is a static Linux binary
-plus the web client, with one external requirement: ffmpeg and ffprobe must be
-on `PATH`.
+The single binary is the minimal-footprint path: one Linux executable plus the
+web client, with one external requirement: ffmpeg and ffprobe must be on
+`PATH`.
 
 ## What you get
 
 A release tarball named like:
 
 ```
-mariner-v0.1.0-x86_64-unknown-linux-musl.tar.gz
+mariner-v0.3.0-x86_64-linux-gnu.tar.gz
 ```
+
+Artifact names drop the Rust vendor component, so `x86_64-unknown-linux-gnu`
+packages as `x86_64-linux-gnu`.
 
 It contains:
 
@@ -24,9 +27,9 @@ It contains:
 Verify the checksum before running it:
 
 ```bash
-curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.1.0/mariner-v0.1.0-x86_64-unknown-linux-musl.tar.gz
-curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.1.0/SHA256SUMS.txt
-sha256sum -c SHA256SUMS.txt
+curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.3.0/mariner-v0.3.0-x86_64-linux-gnu.tar.gz
+curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.3.0/mariner-v0.3.0-x86_64-linux-gnu.tar.gz.sha256
+sha256sum -c mariner-v0.3.0-x86_64-linux-gnu.tar.gz.sha256
 ```
 
 Each artifact also has a sidecar `.sha256` file.
@@ -54,22 +57,23 @@ encoders in your build: `h264_nvenc`, `h264_vaapi`, `h264_qsv`, and so on.
 
 ## Supported targets
 
-| Target | Type | Notes |
-|---|---|---|
-| `x86_64-unknown-linux-musl` | static | Primary release target |
-| `x86_64-unknown-linux-gnu` | dynamic | Same target as the Docker image |
-| `aarch64-unknown-linux-musl` | static | ARM64, when a cross toolchain is available |
-| `x86_64-apple-darwin` | dynamic | macOS, built on a macOS host |
-| `aarch64-apple-darwin` | dynamic | Apple Silicon, built on a macOS host |
+| Artifact label | Rust target | Type | Notes |
+|---|---|---|---|
+| `x86_64-linux-gnu` | `x86_64-unknown-linux-gnu` | dynamic | Published Linux release build; same target as the Docker image |
+| `x86_64-linux-musl` | `x86_64-unknown-linux-musl` | static | Built when a musl toolchain is available |
+| `aarch64-linux-musl` | `aarch64-unknown-linux-musl` | static | ARM64, built when a musl cross toolchain is available |
+| `x86_64-apple-darwin` | `x86_64-apple-darwin` | dynamic | macOS, built on a macOS host |
+| `aarch64-apple-darwin` | `aarch64-apple-darwin` | dynamic | Apple Silicon, built on a macOS host |
 
-Published release artifacts are Linux builds. macOS builds can be produced
-from source.
+Published release artifacts are Linux builds. The 0.3.0 Linux tarball is
+`x86_64-linux-gnu`; static musl tarballs are produced when a musl toolchain is
+available. macOS builds can be produced from source.
 
 ## Run it
 
 ```bash
-tar xzf mariner-v0.1.0-x86_64-unknown-linux-musl.tar.gz
-cd mariner-v0.1.0-x86_64-unknown-linux-musl
+tar xzf mariner-v0.3.0-x86_64-linux-gnu.tar.gz
+cd mariner-v0.3.0-x86_64-linux-gnu
 ./mariner
 ```
 

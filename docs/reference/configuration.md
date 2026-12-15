@@ -241,6 +241,25 @@ Hardware settings are read at startup. Changing them needs a restart.
 | `probe_enabled` | `true` | `MARINER_ENRICHMENT__PROBE_ENABLED` | Run technical probing |
 | `metadata_language` | `en-US` | `MARINER_ENRICHMENT__METADATA_LANGUAGE` | BCP 47 language for provider calls |
 
+`metadata_language` is read at startup; changing it needs a restart. Provider
+keys and provider enabled toggles apply immediately without a restart.
+
+## Metadata refresh
+
+| Field | Default | Env | Meaning |
+|---|---|---|---|
+| `[metadata_refresh] enabled` | `true` | `MARINER_METADATA_REFRESH__ENABLED` | Master switch for the scheduled refresh task |
+| `tmdb_max_age_days` | `150` | `MARINER_METADATA_REFRESH__TMDB_MAX_AGE_DAYS` | Refresh TMDb rows older than this many days; `0` disables, maximum `180` |
+| `tvdb_max_age_days` | `0` | `MARINER_METADATA_REFRESH__TVDB_MAX_AGE_DAYS` | Refresh TVDb rows older than this many days; `0` disables |
+| `tvmaze_max_age_days` | `0` | `MARINER_METADATA_REFRESH__TVMAZE_MAX_AGE_DAYS` | Refresh TVmaze rows older than this many days; `0` disables |
+| `batch_size` | `100` | `MARINER_METADATA_REFRESH__BATCH_SIZE` | Rows fetched per database page, 1 to 1000 |
+
+The refresh settings are read at startup from `mariner.toml` or the
+environment. The `metadata_refresh` task schedule (seeded daily at 03:00 UTC)
+is edited on **Admin → Scheduled tasks**. TMDb's API terms limit caching to six
+months, so `tmdb_max_age_days` is capped at 180. Cached artwork for a provider
+with a configured max age is evicted past that age.
+
 ## Scheduler and jobs
 
 | Field | Default | Env | Meaning |

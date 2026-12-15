@@ -70,7 +70,7 @@ labels:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.1.0
+    image: ghcr.io/mariner-hq/mariner-app:0.3.0
     environment:
       MARINER_SERVER__BIND_ADDRESS: "0.0.0.0"
       MARINER_SERVER__TRUSTED_PROXIES: "172.17.0.1"
@@ -131,7 +131,7 @@ Compose:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.1.0
+    image: ghcr.io/mariner-hq/mariner-app:0.3.0
     environment:
       MARINER_SERVER__BIND_ADDRESS: "0.0.0.0"
       MARINER_SERVER__TRUSTED_PROXIES: "172.17.0.1"

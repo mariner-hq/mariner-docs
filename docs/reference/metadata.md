@@ -137,6 +137,27 @@ genres, and cast names. It uses BCP 47 tags such as `en-US`, `fr-FR`, or
 The setting applies to the next enrichment, not to items that are already
 matched. Changing it requires a server restart.
 
+## Scheduled refresh
+
+Matched movies and shows are refreshed on the `metadata_refresh` scheduled
+task (seeded daily at 03:00 UTC; editable in **Admin → Scheduled tasks**).
+A refresh re-resolves each due row by its stored provider id and updates
+provider-sourced fields and artwork. Local metadata overrides and NFO rows or
+sidecars are preserved, and failures are logged and retried with capped
+exponential backoff (1, 2, 4, 8, then every 16 hours).
+
+| Provider | Default max age |
+|---|---|
+| TMDb | 150 days (maximum 180, matching TMDb's six-month caching limit) |
+| TVDb | Disabled (`0`) |
+| TVmaze | Disabled (`0`) |
+
+Set the ages under `[metadata_refresh]` in `mariner.toml` or the
+`MARINER_METADATA_REFRESH__*` environment variables; see the
+[configuration reference](/reference/configuration#metadata-refresh).
+`GET /api/v1/admin/metadata/refresh/status` (admin only) reports recent
+refreshes and failures.
+
 ## Manual matching
 
 If the automatic match is wrong:
@@ -152,7 +173,16 @@ rescan. Clearing it returns the item to automatic matching.
 
 Poster and backdrop URLs come from the provider. By default, the server caches
 the image locally, so the UI keeps working when the provider CDN is slow or the
-instance is offline. The cache has a size budget and is evicted oldest first.
+instance is offline. The cache has a size budget and is evicted oldest first. Artwork for a provider
+with a configured refresh max age is also evicted past that age.
+
+## Attribution
+
+The **About & Credits** page at `/about` (linked from the account menu and the
+sign-in screen, and public) lists every metadata and subtitle source with the
+required notices: the TMDb notice and logo, the TVDb notice and link, the
+TVmaze CC BY-SA 4.0 credit, and subtitle provider credits. The same notices
+ship in the repository `NOTICE` file and in every release tarball.
 
 ## Planned providers
 

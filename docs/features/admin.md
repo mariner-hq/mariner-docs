@@ -57,11 +57,19 @@ Every periodic task is a scheduled task:
 - Database maintenance.
 - Download, HLS, and remux cleanup.
 - Subtitle pre-extraction.
+- Metadata and artwork refresh.
 
 A task has a typed schedule, an enabled flag, and run history. The scheduler
 ticks once a minute, runs each task single-flight, and backs off a task that
 keeps failing. A scan schedule created from a library page is the same row as a
 `scan` task in this list.
+
+The seeded `metadata_refresh` task refreshes TMDb rows past their max age and
+any TVDb or TVmaze rows when those ages are configured. It preserves local
+overrides and NFO data, retries failures with exponential backoff, and reports
+recent results at `GET /api/v1/admin/metadata/refresh/status` (admin only).
+Configure the ages under `[metadata_refresh]`; see the
+[configuration reference](/reference/configuration#metadata-refresh).
 
 ## Health
 
