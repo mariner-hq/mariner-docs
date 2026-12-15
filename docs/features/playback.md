@@ -5,6 +5,17 @@ choose a quality profile. This page explains what it does with a file and why,
 so you can predict the behaviour and diagnose the rare case where it goes
 wrong.
 
+## Start from Home
+
+Home brings together the next video you can watch and watch rooms.
+When there is no video to resume or play next, Home picks a featured title
+from across your libraries for the day. Select **Resume** to return to a video or
+**Details** to see its available actions. **Open room** opens the
+[watch-together lobby](./watch-together); it doesn't start playback.
+
+On desktop, **Movies** and **TV** each show all accessible libraries of that
+type. Use **Filters → Library** to narrow the results to specific libraries.
+
 ## The three paths
 
 | Path | What happens | Server cost |

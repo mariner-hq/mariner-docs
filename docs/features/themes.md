@@ -1,36 +1,22 @@
 # Themes and appearance
 
-Mariner ships with ten theme packages. A theme controls colours, typography,
-and a small set of layout roles: navigation position, density, card shape,
-motion, and focus treatment. A package cannot run arbitrary component code.
+Mariner includes nine colour palettes. Switching palettes changes the colours
+of the interface and logo. Your navigation, artwork, text size, controls and
+content stay in place. Use **Easy Reading** separately for larger text.
 
 ## Built-in themes
 
 | Theme | Character |
 |---|---|
-| Mariner Dark | The default: near-black surfaces, soft lavender primary, sea-glass accent |
-| Mariner Light | A calm light canvas with a deep teal primary |
-| Midnight Cinema | Deep blue-black with warm highlights |
-| Paper | Warm off-white, ink-like text, editorial feel |
-| Forest | Deep green surfaces and a moss accent |
-| Turtle | Muted greens and a compact, rounded shell |
-| High Contrast | Maximum separation for low vision |
-| Kid | Bright cream and orange, bottom navigation, large targets, rating text hidden |
-| Grandparent | Large type, simple rail, high contrast, reduced motion |
-| Vaporwave | Saturated neon on a dark grid |
-
-<div class="theme-grid">
-  <figure><img src="/themes/mariner-dark.png" alt="Mariner Dark theme" loading="lazy"><figcaption>Mariner Dark</figcaption></figure>
-  <figure><img src="/themes/mariner-light.png" alt="Mariner Light theme" loading="lazy"><figcaption>Mariner Light</figcaption></figure>
-  <figure><img src="/themes/midnight-cinema.png" alt="Midnight Cinema theme" loading="lazy"><figcaption>Midnight Cinema</figcaption></figure>
-  <figure><img src="/themes/paper.png" alt="Paper theme" loading="lazy"><figcaption>Paper</figcaption></figure>
-  <figure><img src="/themes/forest.png" alt="Forest theme" loading="lazy"><figcaption>Forest</figcaption></figure>
-  <figure><img src="/themes/turtle.png" alt="Turtle theme" loading="lazy"><figcaption>Turtle</figcaption></figure>
-  <figure><img src="/themes/high-contrast.png" alt="High Contrast theme" loading="lazy"><figcaption>High Contrast</figcaption></figure>
-  <figure><img src="/themes/kid.png" alt="Kid theme" loading="lazy"><figcaption>Kid</figcaption></figure>
-  <figure><img src="/themes/grandparent.png" alt="Grandparent theme" loading="lazy"><figcaption>Grandparent</figcaption></figure>
-  <figure><img src="/themes/vaporwave.png" alt="Vaporwave theme" loading="lazy"><figcaption>Vaporwave</figcaption></figure>
-</div>
+| Mariner Dark | Near-black surfaces and sea glass |
+| Mariner Light | Light surfaces and deep teal |
+| Midnight Cinema | Deep navy and warm gold |
+| Paper | Cream paper and dark ink |
+| Forest | Deep green with emerald accents |
+| Turtle | Warm sepia |
+| High Contrast | Bright text on black |
+| Kid | Cream, orange and teal |
+| Vaporwave | Neon pink and cyan on violet |
 
 ## Choosing a theme
 
@@ -41,7 +27,7 @@ Choosing **System default** follows the admin's active theme. The resolution
 order is:
 
 1. The profile's chosen theme.
-2. The persona preset: `kid` or `grandparent`.
+2. The Kid palette for kid profiles.
 3. The server-wide active theme.
 
 A deleted or unknown theme falls back to the next step instead of failing.
@@ -53,87 +39,28 @@ paint, with no flash of the old theme.
 
 ## Package format
 
-A theme is a JSON document:
+Admins can import a JSON palette. For example:
 
 ```json
 {
   "schema": 1,
-  "id": "my-theme",
-  "name": "My Theme",
-  "description": "A short description.",
+  "id": "lagoon",
+  "name": "Lagoon",
   "extends": "mariner-dark",
   "tokens": {
-    "background": "#101014",
-    "on-surface": "#f2f2f4",
-    "accent-sea-glass": "#7fd3ff"
-  },
-  "layout": {
-    "nav": "rail",
-    "density": "comfortable",
-    "cards": "poster",
-    "motion": "full",
-    "chrome": "flat"
+    "accent-sea-glass": "#75e3d5",
+    "on-primary": "#102624"
   }
 }
 ```
 
-`extends` is resolved once. A package can inherit from a built-in or another
-uploaded package, and omitted values come from the parent.
+Use the colour keys in `themes/contract.json` under `paletteTokens`.
+The server checks the schema, size, names, references and inheritance chain.
+Layout, capabilities, font overrides and custom CSS are rejected. To update
+an older package, keep its metadata and colour tokens only.
 
-### Tokens
-
-Tokens are paint and type values. They become CSS custom properties and are the
-only way to change colour. Examples: `background`, `foreground`, `card`,
-`card-foreground`, `primary`, `on-primary`, `accent-sea-glass`, `border`,
-`font-sans`, `radius`, and focus colour.
-
-### Layout roles
-
-| Role | Values | Effect |
-|---|---|---|
-| `nav` | `rail`, `top`, `tiles`, `bottom` | Navigation placement |
-| `navSet` | `full`, `simple`, `kid` | Which destinations appear |
-| `targets` | `standard`, `large` | Tap target size |
-| `density` | `compact`, `comfortable`, `spacious` | Spacing scale |
-| `content` | `wide`, `boxed` | Page width |
-| `hero` | `cinema`, `simple`, `none` | Home hero variant |
-| `cards` | `poster`, `landscape` | Card aspect |
-| `motion` | `full`, `reduced` | Animation level |
-| `chrome` | `glass`, `flat` | Navigation surface |
-| `focus` | `subtle`, `bold` | Focus ring |
-| `typeScale` | `standard`, `large` | Type size |
-
-Layout-owned values such as spacing and focus width cannot be set as inline
-tokens. This keeps a role from being pinned by a value the layout cannot
-control.
-
-## Security and validation
-
-Theme import is admin-only. The server validates:
-
-- Schema version and manifest size.
-- Id, name, and description lengths.
-- The full `extends` chain, with cycles and unknown parents rejected.
-- Layout enum values.
-- Token names and values, rejecting `url(`, `expression(`, `@import`,
-  `javascript:`, `image-set(`, and external references.
-- An optional CSS layer, scoped to the package id and limited to paint and type
-  properties.
-
-A package cannot load remote resources, run script, or override layout
-geometry through a token.
-
-## Personas
-
-Personas are built-in packages selected by the admin:
-
-- **Kid:** bottom navigation, bright surfaces, large targets, simple home, and
-  rating text always hidden.
-- **Grandparent:** simple rail, large type, high contrast, no hero, and reduced
-  motion.
-
-A user may pick another visual package, but the kid persona's hidden rating
-text is enforced as policy.
+Kid profiles retain their restricted navigation and hidden ratings with any
+palette. Selecting the Kid palette on a standard profile only changes colours.
 
 ## Contrast
 
