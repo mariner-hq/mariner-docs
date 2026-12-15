@@ -36,6 +36,10 @@ owns:
 - Avatar.
 - Preferences.
 
+Open the profile menu and choose **Help** to replay the quick tour on your
+current page. Closing the tour returns you to the same place, including in
+the admin area.
+
 There is no profile switching. The 1:1 relationship is deliberate: content
 rows are keyed by account id, and a second profile would require re-keying all
 of them.
@@ -45,8 +49,8 @@ Personas change the default appearance:
 | Persona | Default theme |
 |---|---|
 | `standard` | The server-wide active theme |
-| `kid` | The kid theme: bottom navigation, bright surfaces, simple home, rating text hidden |
-| `grandparent` | Large type, high contrast, simple navigation, reduced motion |
+| `kid` | The Kid palette; restricted navigation and hidden ratings apply with every palette |
+| `grandparent` | The server-wide active theme; Easy Reading can be enabled separately |
 
 A user can override the theme package, but the kid persona always hides rating
 text regardless of the chosen theme.
