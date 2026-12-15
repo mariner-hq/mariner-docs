@@ -9,12 +9,15 @@ wrong.
 
 Home brings together the next video you can watch and watch rooms.
 When there is no video to resume or play next, Home picks a featured title
-from across your libraries for the day. Select **Resume** to return to a video or
+from across your libraries for the day. The pick rotates at midnight UTC.
+Other featured titles stay available under **More to discover**.
+Select **Resume** to return to a video or
 **Details** to see its available actions. **Open room** opens the
 [watch-together lobby](./watch-together); it doesn't start playback.
 
 On desktop, **Movies** and **TV** each show all accessible libraries of that
 type. Use **Filters → Library** to narrow the results to specific libraries.
+Choose **Libraries** beside the item count to switch between individual libraries.
 
 ## The three paths
 
