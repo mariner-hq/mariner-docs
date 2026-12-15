@@ -17,12 +17,20 @@ to administrators.
 | Storage | Bytes by library and cache, data directory gauge |
 | Backups | Create, download, delete, restore |
 | Duplicates | Identity-first duplicate groups and a persisted resolve action |
-| Health | Missing files, missing metadata, unmatched, needs review, manual provider search |
-| Shares | Guest tokens, revoke or delete |
+| Import | Bring library data from another server |
+| Media health | Pending metadata, missing files, unmatched items, needs review, provider search |
+| Share links | Guest tokens, revoke or delete |
+| Requests | Inbox for movie and show requests from non-admin users |
 | Devices | Browser and app installations, sign out |
+| Sync | Pair with another Mariner server to mirror libraries and watch state |
 | Settings | Every editable setting with source and restart flag |
 | Appearance | Theme catalogue, import, preview, activate |
 | Webhooks | Create endpoints and send a test delivery |
+
+The admin rail groups these pages by workflow: **Library** (Libraries, Scan,
+Media health, Duplicates, Import), **People & access** (Users, Devices, Share
+links, Requests), **Operations** (Queue, Scheduled tasks, Storage, Backups),
+and **System** (Webhooks, Sync, Appearance, Settings).
 
 ## The job queue
 
@@ -71,11 +79,15 @@ recent results at `GET /api/v1/admin/metadata/refresh/status` (admin only).
 Configure the ages under `[metadata_refresh]`; see the
 [configuration reference](/reference/configuration#metadata-refresh).
 
-## Health
+## Media health
 
-**Admin → Health** groups the things that need a human:
+**Admin → Media health** groups the things that need a human:
 
-- **Missing files.** Items whose file disappeared.
+- **Pending metadata.** One table of items and shows that still need metadata or
+  artwork, with selection, single and bulk auto-match, a match preview, and an
+  apply journey.
+- **Missing files.** Items whose file disappeared, listed in their own section
+  with a remove action for the stale row.
 - **Missing metadata.** Items with no provider match, grouped by item, season,
   or show.
 - **Unmatched without artwork.** Presentable items and shows with no provider
@@ -84,6 +96,20 @@ Configure the ages under `[metadata_refresh]`; see the
 
 A manual match can search a provider by title or take a provider id directly.
 Applying a match writes the metadata and survives a rescan.
+
+Single-item and bulk enrichment are queued background jobs:
+
+- `GET /api/v1/admin/enrichment/pending` returns a page of items still waiting
+  for enrichment.
+- `POST /api/v1/admin/enrichment` enqueues a bulk enrichment job and returns
+  `202` with the job id.
+- `POST /api/v1/admin/enrichment/preview` previews the changes an apply would
+  make before anything is written.
+- `POST /api/v1/items/{id}/enrich` enqueues enrichment for one item and returns
+  `202` with a `job_id` instead of blocking until the provider calls finish.
+  Progress, cancellation, and retry are visible on the admin Queue page.
+
+These endpoints are admin only.
 
 ## Duplicates
 
@@ -107,10 +133,8 @@ Settings that need a restart show a badge after you save them, next to the
 "changes saved" message. The badge does not appear before you change anything.
 
 Provider keys and provider enabled toggles apply immediately. Provider key
-fields include a **Test key** button. Saving a key that the provider rejects
-returns `422` and does not store it; a transient validation failure stores the
-key and logs a warning for retry. Provider keys stay write-only and are redacted
-from events and logs.
+fields include a **Test key** button; validation and write-only handling are
+described in the [configuration reference](/reference/configuration#providers).
 
 ## Webhooks
 

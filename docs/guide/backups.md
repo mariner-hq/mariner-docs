@@ -115,8 +115,17 @@ itself on a bad backup.
 
 Sign in with the admin account as it existed at the backup point. The restored
 database also restores the old backups list, even though the backup files stay
-on disk. Sessions, guest share links, webhook configurations, and provider API
-keys are not in the backup: recreate those after restoring.
+on disk.
+
+Secrets depend on when the backup was taken:
+
+- A backup taken with 0.3.0 or later has sessions, guest share links, webhook
+  configurations, and provider API keys scrubbed before it is stored. Recreate
+  those after restoring.
+- A backup taken before 0.3.0 may still contain those live values. After
+  restoring one, sign out existing sessions, revoke or replace guest share
+  links, rotate provider API keys, review webhook configurations, and delete
+  the old backup file.
 
 ## Cancel a pending restore
 

@@ -19,8 +19,9 @@ so movies can prefer TMDb while TV prefers TVDb.
 
 Every item records its provider, provider id, match confidence, and whether
 the title came from a filename fallback. Items with a weak or missing match land
-in **Admin → Health → Needs review**, and items with no provider match and no
-artwork land in **Unmatched without artwork**, where you can search manually.
+in **Admin → Media health → Needs review**, and items with no provider match
+and no artwork land in **Unmatched without artwork**, where you can search
+manually.
 
 ## Providers
 
@@ -112,11 +113,9 @@ MARINER_PROVIDERS__TVDB__KEY
 
 TMDb expects an API Read Access Token (v4 Bearer token); TVDb expects a v4
 project API key. Keys can also be set from the admin Enrichment card, where
-each key field has a **Test key** button. A key is never returned by the API;
-the UI reports only whether one is set. Saving a rejected key returns `422`
-and does not store it; a transient validation failure stores the key and logs a
-warning for retry. Provider keys and provider enabled toggles apply immediately
-without a restart.
+each key field has a **Test key** button. Validation, write-only handling, and
+hot apply are described in the
+[configuration reference](/reference/configuration#providers).
 
 ## No-key installs
 
@@ -125,8 +124,8 @@ browse, search, and detail with filename-derived titles, and they play. Show
 detail renders the real seasons and episodes, with unnamed episodes shown as
 "Episode N". The home screen keeps its artwork gate and explains when items
 exist but nothing is ready to show. Use the **Unmatched without artwork** filter
-in browse or search, or **Admin → Health → Unmatched without artwork**, to find
-items that still need a match or artwork.
+in browse or search, or **Admin → Media health → Unmatched without artwork**,
+to find items that still need a match or artwork.
 
 ## Language
 
@@ -144,17 +143,14 @@ task (seeded daily at 03:00 UTC; editable in **Admin → Scheduled tasks**).
 A refresh re-resolves each due row by its stored provider id and updates
 provider-sourced fields and artwork. Local metadata overrides and NFO rows or
 sidecars are preserved, and failures are logged and retried with capped
-exponential backoff (1, 2, 4, 8, then every 16 hours).
+exponential backoff: 1 hour, then 2, 4, and 8 hours, then every 16 hours.
 
-| Provider | Default max age |
-|---|---|
-| TMDb | 150 days (maximum 180, matching TMDb's six-month caching limit) |
-| TVDb | Disabled (`0`) |
-| TVmaze | Disabled (`0`) |
-
+TMDb rows default to a 150-day maximum age (bounded at 180 days to match
+TMDb's six-month caching limit); TVDb and TVmaze default to disabled (`0`).
 Set the ages under `[metadata_refresh]` in `mariner.toml` or the
-`MARINER_METADATA_REFRESH__*` environment variables; see the
-[configuration reference](/reference/configuration#metadata-refresh).
+`MARINER_METADATA_REFRESH__*` environment variables; the
+[configuration reference](/reference/configuration#metadata-refresh) lists
+every field and its validation rules.
 `GET /api/v1/admin/metadata/refresh/status` (admin only) reports recent
 refreshes and failures.
 
@@ -162,7 +158,7 @@ refreshes and failures.
 
 If the automatic match is wrong:
 
-1. Open **Admin → Health → Needs review**.
+1. Open **Admin → Media health → Needs review**.
 2. Search by title or paste a provider id.
 3. Pick the correct result and apply it.
 

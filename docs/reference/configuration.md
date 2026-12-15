@@ -110,8 +110,11 @@ the resolve; a provider error or invalid credentials still aborts it.
 TMDb expects an API Read Access Token (v4 Bearer token); TVDb expects a v4
 project API key; a TVDb subscriber PIN is not supported yet. Provider keys can
 also be set with `MARINER_PROVIDERS__<NAME>__KEY`. Provider keys and enabled
-toggles are hot: changes are validated before saving, apply without a restart,
-and a rejected key returns `422` without being stored.
+toggles are hot and apply without a restart. Saving a key validates it first:
+a rejected key returns `422` and is not stored, while a transient validation
+failure stores the key and logs a warning for retry. Keys are write-only: the
+API never returns them, the UI reports only whether one is set, and logs and
+events redact them.
 
 ## Subtitles
 
@@ -255,10 +258,15 @@ keys and provider enabled toggles apply immediately without a restart.
 | `batch_size` | `100` | `MARINER_METADATA_REFRESH__BATCH_SIZE` | Rows fetched per database page, 1 to 1000 |
 
 The refresh settings are read at startup from `mariner.toml` or the
-environment. The `metadata_refresh` task schedule (seeded daily at 03:00 UTC)
-is edited on **Admin → Scheduled tasks**. TMDb's API terms limit caching to six
-months, so `tmdb_max_age_days` is capped at 180. Cached artwork for a provider
-with a configured max age is evicted past that age.
+environment and are never clamped. An out-of-range `tmdb_max_age_days` (above
+`180`), a `batch_size` outside `1` to `1000`, a negative value, or a
+non-numeric value is rejected: the server prints a config error and exits
+instead of starting. The TVDb and TVmaze ages accept any non-negative day
+count, and `0` disables a provider's refresh. The `metadata_refresh` task
+schedule (seeded daily at 03:00 UTC) is edited on **Admin → Scheduled tasks**.
+TMDb's API terms limit caching to six months, so `tmdb_max_age_days` is
+bounded at 180. Cached artwork for a provider with a configured max age is
+evicted past that age.
 
 ## Scheduler and jobs
 

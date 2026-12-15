@@ -92,19 +92,21 @@ files that disappeared are marked missing rather than deleted outright.
 | Storage | Bytes by library and cache, data directory usage |
 | Backups | Create, download, delete, and restore |
 | Duplicates | Review likely duplicates and resolve them |
-| Health | Missing files, missing metadata, unmatched items, needs-review items, provider search |
-| Shares | Guest links, revoke or delete |
+| Import | Bring library data from another server |
+| Media health | Pending metadata, missing files, unmatched items, needs-review items, provider search |
+| Share links | Guest links, revoke or delete |
+| Requests | Inbox for movie and show requests from non-admin users |
 | Devices | Sign out a browser or app installation |
+| Sync | Pair with another Mariner server to mirror libraries and watch state |
 | Settings | Editable server settings with the effective source shown |
 | Appearance | Theme catalogue, import, preview, activate |
 | Webhooks | Create endpoints, send a test delivery |
 
 ## Settings and restarts
 
-Most settings apply immediately. Provider keys and provider enabled toggles
-rebuild the metadata gateway without a restart. A few are read once at
-startup, such as the database path, hardware acceleration, metadata language,
-and HLS concurrency. The admin settings card shows a **Restart required** badge
+Most settings apply immediately, including provider keys and enabled toggles. A
+few are read once at startup, such as the database path, hardware acceleration,
+metadata language, and HLS concurrency. The admin settings card shows a **Restart required** badge
 after you save one of those, so you know a restart is pending.
 
 Settings are layered: built-in defaults, then `mariner.toml`, then

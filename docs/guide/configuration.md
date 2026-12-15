@@ -99,15 +99,15 @@ field_enrichers = [{ name = "wikipedia" }]
 
 Keys are secrets. They are never returned by the API. They are stored in the
 server database when set through the admin UI, so restrict access to the data
-directory and its backups. Saving a provider key validates it first: a rejected
-key returns `422` and is not stored, while a transient failure stores the key
-and logs a warning for retry.
+directory and its backups. Saving a key validates it first and applies the
+provider change without a restart; see the
+[configuration reference](/reference/configuration#providers) for the exact
+rules.
 
 ## What applies immediately
 
 Most settings apply as soon as they are saved, including provider keys and
-provider enabled toggles (the metadata gateway is rebuilt and swapped without a
-restart). These are read once at startup and need a restart:
+enabled toggles. These are read once at startup and need a restart:
 
 - Database paths and pool sizes.
 - Hardware acceleration toggles and device selection.

@@ -102,12 +102,12 @@ transcode command and encoder error.
 - The library type matches the content. A movie library does not create TV
   shows.
 - The files have a usable title. Numeric-only filenames are skipped.
-- Check **Admin → Health** for missing files, **Needs review**, and
+- Check **Admin → Media health** for missing files, **Needs review**, and
   **Unmatched without artwork** for items whose metadata match failed.
 
 ## Metadata is missing or wrong
 
-Open **Admin → Health → Needs review**, or **Unmatched without artwork** for
+Open **Admin → Media health → Needs review**, or **Unmatched without artwork** for
 items with no provider match and no artwork. Use the manual search to find the
 right title or paste a provider id, then apply it. A manual match survives a
 rescan. The **Unmatched without artwork** filter is also available in library

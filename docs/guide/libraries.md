@@ -88,7 +88,7 @@ type, total size, and file count. The setup wizard uses it.
    the playback decision, so this phase matters more than it looks.
 3. **Enrich.** The provider gateway matches each item, writes metadata and
    artwork URLs, and records a match confidence. A failed match lands in
-   **Admin → Health → Needs review**, where you can search a provider manually.
+   **Admin → Media health → Needs review**, where you can search a provider manually.
 4. **Previews and markers.** Trickplay sprites and intro/credits markers are
    generated on demand rather than during the scan, so a first scan is not
    slowed down by sprite generation.
@@ -100,7 +100,7 @@ whose path, size, and modification time have not changed.
 
 When a file disappears, Mariner marks the item missing instead of deleting its
 row. That preserves watch state and metadata if the file comes back. Missing
-items are listed in **Admin → Health**, and playback returns `404` until the
+items are listed in **Admin → Media health**, and playback returns `404` until the
 file is restored or the item is removed.
 
 Deleting a library removes its rows and caches. Deletion does not touch the
