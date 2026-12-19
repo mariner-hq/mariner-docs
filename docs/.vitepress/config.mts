@@ -36,6 +36,8 @@ export default defineConfig({
         items: [
           { text: 'What is Mariner?', link: '/guide/introduction' },
           { text: 'Quick start', link: '/guide/quick-start' },
+          { text: 'What’s new in v0.4.0', link: '/guide/release' },
+          { text: 'Watch on iPhone', link: '/guide/iphone' },
           { text: 'First run', link: '/guide/first-run' },
           { text: 'Libraries and scanning', link: '/guide/libraries' },
         ],

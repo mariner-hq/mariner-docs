@@ -22,8 +22,9 @@ or a TV client.
 
 ## Authentication
 
-Mariner uses session cookies. The cookie is `HttpOnly`, `SameSite=Lax`, and
-`Secure` outside localhost. Most content endpoints require it.
+Browser sessions use an `HttpOnly`, `SameSite=Lax` cookie. Mariner sets
+`Secure` for HTTPS requests or an HTTPS `public_url`. Native clients can
+use bearer tokens.
 
 ### First-run registration
 
@@ -60,11 +61,11 @@ The response is `200` with the same shape and a session cookie.
 
 ### Using the session
 
-Send the cookie on every request. A non-browser client can read the `token`
-field from the login response and send it explicitly:
+Send the session cookie or use the login response’s `token` as a bearer token.
+If both are present the bearer token takes precedence.
 
 ```http
-Cookie: mariner_session=<token>
+Authorization: Bearer <token>
 ```
 
 Login also sets `mariner_device`, a long-lived cookie that groups sessions from
@@ -207,8 +208,8 @@ GET /api/v1/items/{id}/hls?start_seconds=0
 The response includes `session_id`, `master_playlist_url`, `active_tiers`, and
 `duration_seconds`. The playlist grows as the lazy transcode progresses.
 
-Every HLS segment request validates the session. A native player that does not
-send cookies must attach `mariner_session` to playlist and segment requests.
+Send the session cookie or bearer token on every HLS request, including
+playlists and segments. Only forward credentials to your own server.
 
 ### Resume
 
@@ -268,12 +269,12 @@ Errors use one envelope:
 - HLS concurrency is capped globally and per account. A request beyond the cap
   returns `503`; retry with backoff.
 - Use `GET /api/v1/events` for live invalidation hints. See
-  [Realtime events](/reference/events).
+  [Realtime events](./events.md).
 - Use `GET /api/v1/items/{id}/technical-info` to see the same probe data the
   player uses.
 
 ## Related
 
-- [Realtime events](/reference/events)
-- [Playback and streaming](/features/playback)
-- [Guest sharing](/features/guest-sharing)
+- [Realtime events](./events.md)
+- [Playback and streaming](../features/playback.md)
+- [Guest sharing](../features/guest-sharing.md)

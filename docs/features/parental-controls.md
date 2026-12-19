@@ -96,6 +96,6 @@ Admins are never restricted.
 
 ## Related
 
-- [Users and profiles](/features/users)
-- [Guest sharing](/features/guest-sharing)
-- [Metadata providers](/reference/metadata)
+- [Users and profiles](./users.md)
+- [Guest sharing](./guest-sharing.md)
+- [Metadata providers](../reference/metadata.md)

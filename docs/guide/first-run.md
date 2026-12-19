@@ -115,7 +115,7 @@ admin UI displays the effective value and where it came from.
 
 ## Next steps
 
-- [Libraries and scanning](/guide/libraries): naming and matching.
-- [Configuration](/guide/configuration): the full configuration model.
-- [Backups](/guide/backups): make the first backup now, not later.
-- [Remote access](/guide/remote-access): HTTPS and access from other devices.
+- [Libraries and scanning](./libraries.md): naming and matching.
+- [Configuration](./configuration.md): the full configuration model.
+- [Backups](./backups.md): make the first backup now, not later.
+- [Remote access](./remote-access.md): HTTPS and access from other devices.

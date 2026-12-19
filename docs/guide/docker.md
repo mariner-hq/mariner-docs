@@ -10,7 +10,7 @@ The image is published as:
 ghcr.io/mariner-hq/mariner-app
 ```
 
-Pin a release tag such as `0.3.0` in production. The `latest` tag follows the
+Pin a release tag such as `0.4.0` in production. The `latest` tag follows the
 main branch and is not a stable reference.
 
 ## What is in the image
@@ -23,15 +23,15 @@ main branch and is not a stable reference.
 - A non-root `mariner` user (uid 1000).
 - A health check against `/api/v1/health`.
 
-The published image is `linux/amd64` only. ARM64 support depends on an ARM64
-ffmpeg artifact and is not available yet.
+Docker selects `linux/amd64` or `linux/arm64` for your host. Intel QSV is
+available only in the amd64 image.
 
 ## Compose
 
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.3.0
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     container_name: mariner
     ports:
       - "7797:7797"
@@ -52,7 +52,7 @@ volumes:
 
 `MARINER_SERVER__BIND_ADDRESS=0.0.0.0` is required for the published port to
 be reachable. `TRUSTED_PROXIES` and `PUBLIC_URL` are only needed behind a
-proxy; see [Remote access](/guide/remote-access).
+proxy; see [Remote access](./remote-access.md).
 
 ## Volumes
 
@@ -89,7 +89,7 @@ docker run -d \
   -v /srv/mariner.toml:/app/mariner.toml:ro \
   -v /srv/media:/media:ro \
   -v mariner-data:/app/data \
-  ghcr.io/mariner-hq/mariner-app:0.3.0
+  ghcr.io/mariner-hq/mariner-app:0.4.0
 ```
 
 An explicit path must exist. The default `/app/mariner.toml` is optional.
@@ -109,7 +109,7 @@ An explicit path must exist. The default `/app/mariner.toml` is optional.
 | `MARINER_PROVIDERS__TVDB__KEY` | none | TVDb v4 project API key |
 | `MALLOC_ARENA_MAX` | `2` | glibc arena cap, clamped to 2 to 8 |
 
-The full list is in the [configuration reference](/reference/configuration).
+The full list is in the [configuration reference](../reference/configuration.md).
 
 ## Hardware transcoding
 
@@ -132,7 +132,7 @@ Compose:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.3.0
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     deploy:
       resources:
         reservations:
@@ -166,7 +166,7 @@ container also needs the group id:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.3.0
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     devices:
       - /dev/dri:/dev/dri
     group_add:
@@ -216,10 +216,10 @@ curl -fsS http://127.0.0.1:7797/api/v1/health/ready
 ## Upgrading
 
 1. Create a backup from **Admin → Backups**.
-2. Pull the new image tag.
-3. Recreate the container.
+2. Set `image: ghcr.io/mariner-hq/mariner-app:0.4.0` and run `docker compose pull`.
+3. Recreate the container with `docker compose up -d`.
 4. Confirm `/api/v1/health/ready`.
 
 Migrations run automatically at startup. They are forward-only. To roll back,
 run the previous image and restore the backup you took before upgrading. See
-[Backups and recovery](/guide/backups).
+[Backups and recovery](./backups.md).

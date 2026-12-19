@@ -31,9 +31,13 @@ from the format.
 | SRT and `mov_text` | WebVTT | Converted once, then cached |
 | ASS and SSA | WebVTT | Styling is lossy |
 | WebVTT | WebVTT | Served as-is |
-| PGS, VobSub, and other bitmap formats | Not served | Listed and shown disabled |
+| Embedded PGS and DVD (VobSub) | Burn-in | Requires video encoding |
 
-Bitmap subtitles would need OCR or burn-in. Neither is implemented yet.
+Select an eligible bitmap track to burn the subtitle images into the video.
+Mariner overlays the images on the CPU and can still encode with the GPU.
+Burn-in works for adaptive streams, guest playback, watch parties and prepared
+downloads. A watch party shares the same burned-in track. For adjustable text,
+choose a text track instead.
 
 ## Conversion and caching
 
@@ -117,7 +121,7 @@ Restrict access to the data directory and its backups.
 
 ## Limits
 
-- No bitmap OCR and no burn-in.
+- No bitmap OCR. The subtitle images cannot become editable text.
 - ASS styling is not preserved through WebVTT conversion.
 - There is no automatic download. A user searches and picks a track.
 - Provider search results are not ranked by language preference.
@@ -126,6 +130,6 @@ Restrict access to the data directory and its backups.
 
 ## Related
 
-- [Configuration reference](/reference/configuration#subtitles)
-- [Playback and streaming](/features/playback)
-- [Users and profiles](/features/users)
+- [Configuration reference](../reference/configuration.md#subtitles)
+- [Playback and streaming](./playback.md)
+- [Users and profiles](./users.md)

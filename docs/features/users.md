@@ -45,8 +45,8 @@ Personas change the default appearance:
 | Persona | Default theme |
 |---|---|
 | `standard` | The server-wide active theme |
-| `kid` | The kid theme: bottom navigation, bright surfaces, simple home, rating text hidden |
-| `grandparent` | Large type, high contrast, simple navigation, reduced motion |
+| `kid` | Kid palette with rating text hidden |
+| `grandparent` | Uses the standard theme policy |
 
 A user can override the theme package, but the kid persona always hides rating
 text regardless of the chosen theme.
@@ -56,6 +56,12 @@ text regardless of the chosen theme.
 Avatars are built-in art, not uploads. If a profile has no avatar, the client
 shows the initials of the display name. An unknown avatar key falls back to
 initials.
+
+## Interface language
+
+Choose English, French, German, Arabic, Spanish or Portuguese in your profile.
+Arabic uses a right-to-left layout. Without an override, the web app uses a
+supported browser language, then the [server default](../reference/configuration.md).
 
 ## Preferences
 
@@ -109,6 +115,6 @@ Revoking a device removes its sessions without deleting the account.
 
 ## Related
 
-- [Parental controls](/features/parental-controls)
-- [Themes and appearance](/features/themes)
-- [Guest sharing](/features/guest-sharing)
+- [Parental controls](./parental-controls.md)
+- [Themes and appearance](./themes.md)
+- [Guest sharing](./guest-sharing.md)

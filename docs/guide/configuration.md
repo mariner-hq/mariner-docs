@@ -101,7 +101,7 @@ Keys are secrets. They are never returned by the API. They are stored in the
 server database when set through the admin UI, so restrict access to the data
 directory and its backups. Saving a key validates it first and applies the
 provider change without a restart; see the
-[configuration reference](/reference/configuration#providers) for the exact
+[configuration reference](../reference/configuration.md#providers) for the exact
 rules.
 
 ## What applies immediately
@@ -135,7 +135,7 @@ one of those options.
 
 ## Related
 
-- [Configuration reference](/reference/configuration): every section, field,
+- [Configuration reference](../reference/configuration.md): every section, field,
   default, and environment variable.
-- [Remote access](/guide/remote-access): `trusted_proxies` and `public_url`.
-- [Docker](/guide/docker): container-specific settings.
+- [Remote access](./remote-access.md): `trusted_proxies` and `public_url`.
+- [Docker](./docker.md): container-specific settings.

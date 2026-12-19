@@ -1,51 +1,24 @@
-# mariner-docs
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo.svg">
+    <img src="docs/public/logo-light.svg" width="96" alt="Port Light, the Mariner lighthouse">
+  </picture>
+</p>
+<h1 align="center">Mariner documentation</h1>
 
-The Mariner documentation site, built with [VitePress](https://vitepress.dev).
+The best test of these guides is a first movie night. Start with one folder and one film. Once it plays, invite someone to [watch with you](docs/features/watch-together.md).
 
-## Development
+## Pick up where you are
 
-```bash
-pnpm install
-pnpm docs:dev      # http://localhost:5173
-```
+- **First install:** [Docker](docs/guide/quick-start.md) or [Linux binary](docs/guide/binary.md), then [add your library](docs/guide/libraries.md).
+- **Already running Mariner:** [Server v0.4.0 changes](docs/guide/release.md) · [Backups](docs/guide/backups.md) · [Troubleshooting](docs/guide/troubleshooting.md).
+- **On your phone:** [Connect the iPhone v1 release candidate](docs/guide/iphone.md) · [Remote access](docs/guide/remote-access.md).
+- **Building a client:** [API overview](docs/reference/api.md) · [OpenAPI](docs/public/openapi/spec.json) · [Events](docs/reference/events.md).
 
-## Build
+[All guides](docs/guide) · [Features](docs/features) · [Reference](docs/reference) · [Roadmap](docs/roadmap.md) · [Server](https://github.com/mariner-hq/mariner)
 
-```bash
-pnpm docs:build    # docs/.vitepress/dist
-pnpm docs:preview
-```
+## Edit the docs
 
-## Structure
+Run `pnpm install --frozen-lockfile` and `pnpm docs:dev` for a local VitePress preview. Check links with `pnpm docs:build` and inspect the result with `pnpm docs:preview`.
 
-- `docs/guide/` install, configuration, and operation guides
-- `docs/features/` what the product does
-- `docs/reference/` configuration, media, metadata, API, and events
-- `docs/.vitepress/` site config, theme, and the Scalar API component
-- `docs/public/` logos, theme screenshots, examples, and the OpenAPI document
-
-## API reference
-
-`docs/reference/api.md` is the hand-written overview. The full interactive
-reference is a standalone page at `docs/public/api.html`, so it opens outside
-the docs chrome and keeps the Markdown journey intact. It reads
-`docs/public/openapi/spec.json`, which is copied from the server repository.
-Refresh it after an API change:
-
-```bash
-node scripts/sync-api.mjs
-```
-
-The script also normalizes typographic dashes so public pages stay in plain
-punctuation.
-
-`docs/public/scalar/scalar-api-reference.js` is the vendored Scalar API
-reference browser bundle (MIT licensed, https://github.com/scalar/scalar). It
-is served from the docs origin so the standalone reference needs no CDN at
-runtime. The rest of the site does not load Scalar at all.
-
-## Relationship to the server repository
-
-Code-coupled documentation stays in `mariner-server`: architecture, testing,
-benchmarks, chaos testing, and the threat model. Everything a user or operator
-reads lives here.
+Run `pnpm docs:sync-api` with the server checked out at `../mariner-server`, or pass the path to its `openapi/spec.json`. The [interactive reference](docs/public/api.html) loads the synced document and a local copy of [Scalar](https://github.com/scalar/scalar).

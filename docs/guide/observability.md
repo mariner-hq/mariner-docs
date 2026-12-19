@@ -111,6 +111,6 @@ build with `enabled = false` creates no exporter and no background thread.
 
 ## Related
 
-- [Realtime events](/reference/events): the client-facing SSE stream.
-- [Admin and jobs](/features/admin): queue and scheduled-task visibility.
-- [Troubleshooting](/guide/troubleshooting): what to check first.
+- [Realtime events](../reference/events.md): the client-facing SSE stream.
+- [Admin and jobs](../features/admin.md): queue and scheduled-task visibility.
+- [Troubleshooting](./troubleshooting.md): what to check first.

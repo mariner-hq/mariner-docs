@@ -115,7 +115,7 @@ TMDb expects an API Read Access Token (v4 Bearer token); TVDb expects a v4
 project API key. Keys can also be set from the admin Enrichment card, where
 each key field has a **Test key** button. Validation, write-only handling, and
 hot apply are described in the
-[configuration reference](/reference/configuration#providers).
+[configuration reference](./configuration.md#providers).
 
 ## No-key installs
 
@@ -149,7 +149,7 @@ TMDb rows default to a 150-day maximum age (bounded at 180 days to match
 TMDb's six-month caching limit); TVDb and TVmaze default to disabled (`0`).
 Set the ages under `[metadata_refresh]` in `mariner.toml` or the
 `MARINER_METADATA_REFRESH__*` environment variables; the
-[configuration reference](/reference/configuration#metadata-refresh) lists
+[configuration reference](./configuration.md#metadata-refresh) lists
 every field and its validation rules.
 `GET /api/v1/admin/metadata/refresh/status` (admin only) reports recent
 refreshes and failures.
@@ -188,6 +188,6 @@ keys, so a new keyed provider needs a user-supplied key.
 
 ## Related
 
-- [Libraries and scanning](/guide/libraries)
-- [Configuration reference](/reference/configuration#providers)
-- [Admin and jobs](/features/admin)
+- [Libraries and scanning](../guide/libraries.md)
+- [Configuration reference](./configuration.md#providers)
+- [Admin and jobs](../features/admin.md)

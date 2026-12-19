@@ -1,6 +1,6 @@
 # Caddy reverse proxy for Mariner
 
-Caddy is the simplest reverse proxy — it **automatically obtains and renews
+Caddy is the simplest reverse proxy: it **automatically obtains and renews
 Let's Encrypt certificates** with zero configuration.  A single Caddyfile
 handles both the reverse proxy and TLS.
 
@@ -24,7 +24,7 @@ media.example.com {
         header_up Host {host}
 
         # Mariner resolves the real client IP via X-Forwarded-For.
-        # Caddy sets this automatically — no manual configuration needed.
+        # Caddy sets this automatically: no manual configuration needed.
     }
 }
 ```
@@ -66,5 +66,5 @@ bind_address = "0.0.0.0"
 trusted_proxies = ["172.17.0.1"]
 ```
 
-This is the recommended setup for Docker Compose — Caddy handles TLS, and
+This is the recommended setup for Docker Compose: Caddy handles TLS, and
 Mariner stays simple.

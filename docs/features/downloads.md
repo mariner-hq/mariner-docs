@@ -38,7 +38,9 @@ AAC, or WebM with Opus. Hardware encoding is used when it is available and
 falls back to software for a codec the device cannot encode.
 
 An optional subtitle track can be burned into the copy. It must be an existing
-track on the item.
+track on the item. [Bitmap burn-in](./subtitles.md) supports eligible PGS and
+DVD tracks. Request `"hdr": true` for a 10-bit HDR copy on capable encoders.
+By default Mariner tone-maps HDR sources to SDR for prepared copies.
 
 ### Lifecycle
 
@@ -109,7 +111,6 @@ to the account that owns the download.
 
 - One prepared copy is one transcode. On a small server, a download competes
   with playback for CPU and GPU slots.
-- Burn-in requires a text subtitle track. Bitmap tracks are not supported.
 - There is no download queue UI for guests. Guest links stream; they do not
   download.
 - Cache sweeps only remove files that match the download service's own naming
@@ -117,6 +118,6 @@ to the account that owns the download.
 
 ## Related
 
-- [Playback and streaming](/features/playback)
-- [Subtitles](/features/subtitles)
-- [Configuration reference](/reference/configuration#downloads)
+- [Playback and streaming](./playback.md)
+- [Subtitles](./subtitles.md)
+- [Configuration reference](../reference/configuration.md#downloads)

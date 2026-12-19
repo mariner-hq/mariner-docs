@@ -56,7 +56,7 @@ Backups are written to `database.backups_dir`, which defaults to
 name, a UTC timestamp, and `_mariner_backup.db`. On Unix the backups directory is
 created with mode `0700`, and backup files and restore markers use mode `0600`.
 
-Backups are manual in 0.3.x. If you want a schedule, create one yourself and
+Backups are manual in 0.4.0. If you want a schedule, create one yourself and
 copy the files off the host. The backups directory normally lives on the same
 volume as the database, so a disk failure takes both.
 
@@ -176,6 +176,6 @@ the server version next to each backup file.
 
 ## Related
 
-- [Docker upgrades](/guide/docker#upgrading)
-- [Binary upgrades](/guide/binary#upgrading)
-- [Healthy checks and metrics](/guide/observability)
+- [Docker upgrades](./docker.md#upgrading)
+- [Binary upgrades](./binary.md#upgrading)
+- [Healthy checks and metrics](./observability.md)

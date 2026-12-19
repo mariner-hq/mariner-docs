@@ -18,7 +18,7 @@ raw.info = {
   ...raw.info,
   title: 'Mariner API',
   description:
-    'REST API for Mariner. Every endpoint is authenticated with a session cookie unless noted otherwise.',
+    'Mariner REST API. Use a session cookie or a bearer token for authenticated requests.',
 }
 
 function clean(value) {

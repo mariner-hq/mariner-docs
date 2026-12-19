@@ -114,6 +114,6 @@ All endpoints return `503` when trickplay is disabled.
 
 ## Related
 
-- [Playback and streaming](/features/playback)
-- [Hardware transcoding](/guide/docker#hardware-transcoding)
-- [Admin and jobs](/features/admin)
+- [Playback and streaming](./playback.md)
+- [Hardware transcoding](../guide/docker.md#hardware-transcoding)
+- [Admin and jobs](./admin.md)

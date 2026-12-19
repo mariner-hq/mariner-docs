@@ -90,7 +90,7 @@ min_episodes_for_detection = 3
 ```
 
 The full set of tuning values is in the
-[configuration reference](/reference/configuration#markers). Most installations
+[configuration reference](../reference/configuration.md#markers). Most installations
 should leave them alone.
 
 Turning `auto_detect` off leaves only embedded chapters and manual markers.
@@ -108,6 +108,6 @@ player feature.
 
 ## Related
 
-- [Trickplay previews](/features/trickplay)
-- [Playback and streaming](/features/playback)
-- [Configuration reference](/reference/configuration#markers)
+- [Trickplay previews](./trickplay.md)
+- [Playback and streaming](./playback.md)
+- [Configuration reference](../reference/configuration.md#markers)

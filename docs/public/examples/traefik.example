@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   mariner:
-    image: mariner:latest
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     environment:
       MARINER_SERVER__BIND_ADDRESS: "0.0.0.0"
       # Trust the Docker gateway so Traefik's forwarded headers are resolved.
@@ -43,7 +43,7 @@ services:
     labels:
       - "traefik.enable=true"
 
-      # HTTP router — redirect to HTTPS.
+      # HTTP router: redirect to HTTPS.
       - "traefik.http.routers.mariner-http.rule=Host(`media.example.com`)"
       - "traefik.http.routers.mariner-http.entrypoints=web"
       - "traefik.http.routers.mariner-http.middlewares=redirect-to-https"
@@ -55,7 +55,7 @@ services:
       - "traefik.http.routers.mariner.tls=true"
       - "traefik.http.routers.mariner.tls.certresolver=letsencrypt"
 
-      # Service — where to forward requests.
+      # Service: where to forward requests.
       - "traefik.http.services.mariner.loadbalancer.server.port=7797"
     restart: unless-stopped
 ```
@@ -83,11 +83,11 @@ set the SSL/TLS mode to **Full** and skip the certresolver:
 
 ```yaml
       - "traefik.http.routers.mariner.tls=true"
-      # No certresolver — Traefik uses the default certificate.
+      # No certresolver: Traefik uses the default certificate.
 ```
 
 Or use Cloudflare as the certresolver if you prefer Traefik to manage
-Origin CA certs — see Traefik's Cloudflare provider docs.
+Origin CA certs: see Traefik's Cloudflare provider docs.
 
 ## Mariner-side config (`mariner.toml`)
 
@@ -106,6 +106,6 @@ curl https://media.example.com/api/v1/health
 # → {"status":"ok"}
 ```
 
-The `X-Forwarded-For` header is set automatically by Traefik — no manual
+The `X-Forwarded-For` header is set automatically by Traefik: no manual
 header configuration needed.  With `trusted_proxies` set to the Docker
 gateway, Mariner resolves the real client IP correctly.

@@ -11,7 +11,7 @@ wrong.
 |---|---|---|
 | Direct play | The original file is served with HTTP range support | Almost none |
 | Remux | The file is repackaged into fragmented MP4 without re-encoding | Disk I/O only |
-| HLS transcode | Video and audio are re-encoded into an adaptive ladder | CPU or GPU |
+| HLS transcode | Video is encoded at multiple qualities; compatible audio can pass through | CPU or GPU |
 
 ### Direct play
 
@@ -19,8 +19,8 @@ When the browser reports that it can play the source container and codecs, the
 player requests the original file. Seeking uses HTTP range requests. There is
 no probe penalty after the first scan and no transcode process.
 
-Direct play is also the server-side default when an item has no probe data, so
-an unprobed file is still playable.
+If the probe is still pending, the web player waits for the result. Check
+[technical info](#technical-info) if playback does not start.
 
 ### Remux
 
@@ -45,8 +45,17 @@ resolution:
 - AAC audio by default. AC-3 and E-AC-3 can be passed through on clients that
   support them.
 
-Every 10-bit or 12-bit source goes straight to HLS. Native high-bit-depth
-decode is unreliable in browsers, and the HLS path always outputs 8-bit.
+The web player routes high-bit-depth video through HLS.
+
+## HDR and SDR
+
+By default, Mariner tone-maps HDR sources to BT.709 SDR during HLS encoding,
+direct transcoding and prepared downloads. Direct play leaves the file alone.
+
+A client can request HDR with `hdr=true`. For streaming, the server needs a
+10-bit hardware encoder. In automatic mode it tries HEVC, then AV1. If neither
+can deliver HDR, the stream falls back to SDR. Check the player’s quality
+indicator for the range actually delivered. See [HLS settings](../reference/configuration.md#hls).
 
 ## What is playable
 
@@ -63,7 +72,7 @@ decode is unreliable in browsers, and the HLS path always outputs 8-bit.
 | MKV with DTS, TrueHD, or Vorbis | HLS, audio re-encoded to AAC |
 
 The full matrix, including hardware decode support, is in
-[Supported media](/reference/media).
+[Supported media](../reference/media.md).
 
 ## Audio
 
@@ -86,6 +95,11 @@ The full matrix, including hardware decode support, is in
   backoff.
 - Completed sessions release their slot. A paused session is suspended after
   the pause grace and resumes on play.
+
+Completed output can serve another viewer without restarting the encoder.
+If a disk budget evicts an older segment, the web player can request a new
+stream at the current position. [Streaming limits](../reference/configuration.md#streaming)
+control how long Mariner waits for a slot, first output or stalled encoder.
 
 ## Hardware acceleration
 
@@ -123,9 +137,7 @@ players can use the same API:
 - `GET /api/v1/items/{id}/hls` to mint an HLS session.
 - `GET /api/v1/hls/{session_id}/{path}` for playlists and segments.
 
-HLS segments require the session cookie. A native player that does not share
-cookies must attach `mariner_session` to playlist and segment requests, or the
-request returns `401`.
+Authenticate every playlist and segment request with a [session cookie or bearer token](../reference/api.md#using-the-session).
 
 ## Technical info
 
@@ -145,17 +157,13 @@ when a file behaves unexpectedly.
 
 ## Limits
 
-- HDR tone mapping is not implemented. HDR files play where the client supports
-  them, otherwise they are transcoded without tone mapping and may look
-  washed out.
-- Bitmap subtitles are not burned in or converted.
 - The HLS ladder is fixed. There is no per-title bitrate editor.
 - Music playback is file-based and does not use the video HLS ladder.
   Audio-only edge cases have had less validation than video.
 
 ## Related
 
-- [Subtitles](/features/subtitles)
-- [Trickplay previews](/features/trickplay)
-- [Supported media](/reference/media)
-- [API reference](/reference/api)
+- [Subtitles](./subtitles.md)
+- [Trickplay previews](./trickplay.md)
+- [Supported media](../reference/media.md)
+- [API reference](../reference/api.md)

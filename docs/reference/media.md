@@ -18,12 +18,7 @@ transcoded, and what is not supported yet.
 
 ### Bit depth and HDR
 
-- Every 10-bit or 12-bit source is transcoded. Browsers render high-bit-depth
-  video unreliably, and the HLS path always outputs 8-bit.
-- HDR10 and Dolby Vision files are detected and transcoded, but tone mapping is
-  not implemented. They may look washed out on an SDR display.
-- HLG and 12-bit sources are gated by bit depth where possible. Some paths are
-  untested.
+The web player transcodes high-bit-depth video. See [HDR and SDR](../features/playback.md#hdr-and-sdr) for tone mapping and 10-bit output.
 
 ## Containers
 
@@ -63,7 +58,7 @@ to 5.1. Stereo is preserved.
 | SRT, `mov_text` | Converted to WebVTT and cached |
 | ASS, SSA | Converted to WebVTT; styling is lost |
 | WebVTT | Served as-is |
-| PGS, VobSub | Listed but not served |
+| Embedded PGS, VobSub | Burned into encoded video, not served as text |
 
 ## The playback decision
 
@@ -112,18 +107,16 @@ The download path uses the same encoder choice and falls back per codec.
 
 ## Not supported
 
-- Bitmap subtitle OCR or burn-in.
-- HDR tone mapping.
+- Bitmap subtitle OCR.
 - VP8 or VP9 encoding. These formats can be played, not produced.
 - ProRes, DNxHD, and other editing codecs. They fall through to software
   transcode or fail.
 - Audio-only transcoding. The HLS ladder is built for video, and music playback
   is file-based.
-- Dolby Vision dynamic metadata. The file is treated as HDR10 or transcoded
-  without tone mapping.
+- Dolby Vision dynamic metadata preservation during transcoding.
 
 ## Related
 
-- [Playback and streaming](/features/playback)
-- [Subtitles](/features/subtitles)
-- [Hardware transcoding](/guide/docker#hardware-transcoding)
+- [Playback and streaming](../features/playback.md)
+- [Subtitles](../features/subtitles.md)
+- [Hardware transcoding](../guide/docker.md#hardware-transcoding)

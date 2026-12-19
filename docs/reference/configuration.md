@@ -38,6 +38,7 @@ Top-level keys must appear before the first `[section]` header.
 
 | Field | Default | Env | Meaning |
 |---|---|---|---|
+| `default_language` | `en` | `MARINER_SERVER__DEFAULT_LANGUAGE` | Interface fallback after profile and browser language |
 | `bind_address` | `127.0.0.1` | `MARINER_SERVER__BIND_ADDRESS` | Address to listen on. Use `0.0.0.0` for Docker or remote access |
 | `port` | `7797` | `MARINER_SERVER__PORT` | HTTP port |
 | `name` | `Mariner` | `MARINER_SERVER__NAME` | Display name |
@@ -135,6 +136,18 @@ events redact them.
 | `subdl.api_key` | empty | `MARINER_SUBTITLES__DOWNLOAD__SUBDL__API_KEY` | SubDL key |
 | `subdl.base_url` | provider default | `MARINER_SUBTITLES__DOWNLOAD__SUBDL__BASE_URL` | Base URL override |
 
+## Streaming
+
+Set these values under `[streaming]` and restart the server.
+
+| Key | Default | Environment variable | Purpose |
+|---|---|---|---|
+| `acquire_timeout_seconds` | `15` | `MARINER_STREAMING__ACQUIRE_TIMEOUT_SECONDS` | Wait for a slot before returning 503 (1 to 60 seconds) |
+| `startup_timeout_seconds` | `10` | `MARINER_STREAMING__STARTUP_TIMEOUT_SECONDS` | Wait for the playlist or first output byte (1 to 60 seconds) |
+| `producer_stall_timeout_seconds` | `300` | `MARINER_STREAMING__PRODUCER_STALL_TIMEOUT_SECONDS` | Stop jobs with neither output nor CPU progress (30 to 3600 seconds) |
+| `direct_transcode_max_concurrent` | `2` | `MARINER_STREAMING__DIRECT_TRANSCODE_MAX_CONCURRENT` | Direct HTTP transcodes only (1 to 64) |
+| `tonemap_enabled` | `true` | `MARINER_STREAMING__TONEMAP_ENABLED` | Tone-map HDR to SDR by default. Disabling also turns off HDR output options. |
+
 ## HLS
 
 | Field | Default | Env | Meaning |
@@ -143,6 +156,11 @@ events redact them.
 | `segment_ttl_seconds` | `3600` | `MARINER_HLS__SEGMENT_TTL_SECONDS` | Idle session lifetime |
 | `pause_grace_seconds` | `20` | `MARINER_HLS__PAUSE_GRACE_SECONDS` | Suspend a paused transcode after this |
 | `teardown_grace_seconds` | `180` | `MARINER_HLS__TEARDOWN_GRACE_SECONDS` | Kill an abandoned session after this |
+| `lookahead_limit_seconds` | `0` | `MARINER_HLS__LOOKAHEAD_LIMIT_SECONDS` | Lead over the slowest reader, 0 disables pacing, otherwise at least 60 |
+| `seek_back_grace_seconds` | `0` | `MARINER_HLS__SEEK_BACK_GRACE_SECONDS` | History behind the slowest reader, 0 or at least 60 |
+| `max_session_bytes` | `0` | `MARINER_HLS__MAX_SESSION_BYTES` | Per-session disk budget, 0 disables eviction by this limit |
+| `max_cache_bytes` | `0` | `MARINER_HLS__MAX_CACHE_BYTES` | Total HLS disk budget, 0 disables global eviction |
+| `hdr_output_video_codec` | `auto` | `MARINER_HLS__HDR_OUTPUT_VIDEO_CODEC` | Hardware HDR: `auto`, `hevc`, `av1` or `off`. Restart after changing. |
 | `full_gpu_ladder` | `true` | `MARINER_HLS__FULL_GPU_LADDER` | Keep decode and scale on the GPU on VAAPI |
 | `max_concurrent_sessions` | `1` | `MARINER_HLS__MAX_CONCURRENT_SESSIONS` | Global HLS transcode cap |
 | `max_sessions_per_user` | `1` | `MARINER_HLS__MAX_SESSIONS_PER_USER` | Per-account cap |
@@ -300,6 +318,6 @@ evicted past that age.
 
 ## Related
 
-- [Configuration](/guide/configuration): precedence and common settings.
-- [Docker](/guide/docker): container environment.
-- [Remote access](/guide/remote-access): trusted proxies and public URL.
+- [Configuration](../guide/configuration.md): precedence and common settings.
+- [Docker](../guide/docker.md): container environment.
+- [Remote access](../guide/remote-access.md): trusted proxies and public URL.

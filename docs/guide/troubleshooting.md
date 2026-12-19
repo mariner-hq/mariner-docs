@@ -27,8 +27,8 @@ network or the proxy, not Mariner.
 
 ## Login works but the session does not stick
 
-The session cookie is `HttpOnly`, `SameSite=Lax`, and `Secure` outside
-localhost. A browser will not send a `Secure` cookie over plain HTTP.
+The session cookie is `HttpOnly`, `SameSite=Lax`, and marked `Secure` for HTTPS
+requests or an HTTPS `public_url`. A browser will not send a `Secure` cookie over plain HTTP.
 
 - Use HTTPS end to end.
 - Set `MARINER_SERVER__PUBLIC_URL` to the external URL.
@@ -80,15 +80,14 @@ failed and Mariner is using software. See the previous section.
 ## A file shows black video with sound
 
 This is usually a pixel-format mismatch between the decoder and encoder.
-Mariner forces 8-bit 4:2:0 output for the HLS ladder, which covers the common
-case. If it happens on a specific file, note the codec, bit depth, and color
+Try [SDR output](../features/playback.md#hdr-and-sdr) first. If it happens on a specific file, note the codec, bit depth, and color
 metadata from the item's technical info and check the server log for the
 transcode command and encoder error.
 
 ## No subtitles appear
 
-- Bitmap subtitles (PGS, VobSub) are listed but not servable. The player shows
-  them disabled.
+- Embedded PGS and DVD tracks need [burn-in](../features/subtitles.md).
+  Try a text track if the player cannot start a transcode.
 - Text tracks are converted to WebVTT on first use and cached. The first
   request for a large embedded track can take a few seconds.
 - Sidecar files must share the media name, for example `Movie.en.srt`.
@@ -141,7 +140,7 @@ it returns `503` with `Retry-After: 5`.
 
 SQLite uses WAL mode and one writer. A long backup or restore does not block
 reads. If the server reports a corrupt database, stop it and follow
-[Backups and recovery](/guide/backups#recover-a-corrupt-database).
+[Backups and recovery](./backups.md#recover-a-corrupt-database).
 
 Do not copy a live `mariner.db` while the server is writing. Use the backup
 action, which uses SQLite's online backup API.

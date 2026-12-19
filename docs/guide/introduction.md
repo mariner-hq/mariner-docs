@@ -2,7 +2,7 @@
 
 Mariner is a media server you run yourself. It reads the files you already
 own, matches them against public metadata catalogues, and streams them to a
-browser or a TV on your network. There is no account to create with a vendor,
+browser or the [iPhone app](./iphone.md). There is no account to create with a vendor,
 no monthly fee, and no feature held back behind a paid tier.
 
 The server is written in Rust, stores its state in SQLite, and ships as either
@@ -16,14 +16,14 @@ running.
 |---|---|
 | Libraries | Movies, TV, and music libraries; incremental scans; NFO import; duplicate review |
 | Metadata | TMDb, TVDb, TVmaze, MusicBrainz, iTunes, and Wikipedia, plus local NFO files and scheduled refresh |
-| Playback | Direct play, remux, and adaptive HLS transcoding; hardware encode and decode |
+| Playback | Direct play, remux, and adaptive HLS transcoding; hardware encode and decode, HDR tone mapping |
 | Subtitles | Embedded and sidecar text tracks, WebVTT conversion, optional provider search and download |
 | Player | Resume, next up, seek previews, skip intro and credits, chapters, watch parties |
 | Downloads | Original-file download and prepared offline copies with a quality picker |
 | People | Accounts, profiles, personas, avatars, preferences, parental controls, PIN override |
 | Sharing | Time-limited guest links scoped to a library, an item, or the whole server |
 | Operations | Admin panel, job queue, scheduled tasks, backups, activity feed, metrics, webhooks |
-| Customisation | A theme package format, ten built-in themes, per-profile selection |
+| Customisation | A theme package format, nine built-in themes, per-profile selection |
 
 ## How playback works
 
@@ -40,7 +40,7 @@ Mariner tries the cheapest path first:
    unsupported containers, and every 10-bit source.
 
 The player makes this choice from probe data and never asks you to configure
-it. The full compatibility table is in [Supported media](/reference/media).
+it. The full compatibility table is in [Supported media](../reference/media.md).
 
 ## What it does not do
 
@@ -51,18 +51,16 @@ Mariner is deliberately small in scope:
 - No cloud relay. Remote access is a reverse proxy or Cloudflare Tunnel that
   you run.
 - No automatic update for the single binary.
-- No HDR tone mapping yet. HDR files play on hardware that supports them,
-  otherwise they are transcoded without tone mapping.
-- No bitmap subtitle OCR. PGS and VobSub tracks are listed but not served.
+- No bitmap subtitle OCR. [Burn-in](../features/subtitles.md) preserves the images instead.
 
 ## Requirements
 
-- **Docker path:** Docker with a Linux amd64 host. The image bundles ffmpeg
+- **Docker path:** Docker with a Linux amd64 or arm64 host. The image bundles ffmpeg
   and ffprobe.
 - **Binary path:** `ffmpeg` and `ffprobe` on `PATH`, plus a Linux or macOS
   build for your architecture.
 - **Hardware transcoding (optional):** an NVIDIA GPU with driver 530.41.03 or
   newer, or an AMD/Intel GPU with a working VAAPI or QSV runtime.
 
-Continue with the [quick start](/guide/quick-start) or read the detailed
-[Docker](/guide/docker) and [single binary](/guide/binary) install guides.
+Continue with the [quick start](./quick-start.md) or read the detailed
+[Docker](./docker.md) and [single binary](./binary.md) install guides.

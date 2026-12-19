@@ -79,7 +79,19 @@ Requirements:
 `GET /api/v1/libraries/detect-folders` lists candidate folders with a guessed
 type, total size, and file count. The setup wizard uses it.
 
+## Library languages
+
+Set the content language for the media itself and the metadata language for
+translated titles and descriptions. For example, a Japanese film library can
+show French descriptions. Availability depends on the provider. Search also
+checks alternate titles and transliterations. The interface language is a
+separate [profile preference](../features/users.md).
+
 ## What a scan does
+
+Scanning discovers files first. Probe and metadata jobs can finish after the
+scan itself. You can cancel a running scan. Check Media health for conflicting
+episode numbers and gaps in episode metadata.
 
 1. **Walk.** New, changed, and missing files are identified. Unchanged files
    keep their rows.
@@ -99,7 +111,8 @@ whose path, size, and modification time have not changed.
 ## Missing files
 
 When a file disappears, Mariner marks the item missing instead of deleting its
-row. That preserves watch state and metadata if the file comes back. Missing
+row. Missing items leave Continue Watching and Up Next. When Mariner matches
+a moved or renamed file, it reconnects the original row. That preserves watch state and metadata if the file comes back. Missing
 items are listed in **Admin → Media health**, and playback returns `404` until the
 file is restored or the item is removed.
 
@@ -134,7 +147,7 @@ than video, so report anything that does not play.
 
 ## Related
 
-- [Metadata providers](/reference/metadata)
-- [Supported media](/reference/media)
-- [Trickplay previews](/features/trickplay)
-- [Intro and credits markers](/features/markers)
+- [Metadata providers](../reference/metadata.md)
+- [Supported media](../reference/media.md)
+- [Trickplay previews](../features/trickplay.md)
+- [Intro and credits markers](../features/markers.md)

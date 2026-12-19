@@ -101,6 +101,6 @@ authorization, reconnect, and backpressure.
 
 ## Related
 
-- [API reference](/reference/api)
-- [Watch together](/features/watch-together)
-- [Remote access](/guide/remote-access)
+- [API reference](./api.md)
+- [Watch together](../features/watch-together.md)
+- [Remote access](../guide/remote-access.md)

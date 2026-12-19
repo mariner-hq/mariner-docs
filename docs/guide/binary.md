@@ -9,7 +9,7 @@ web client, with one external requirement: ffmpeg and ffprobe must be on
 A release tarball named like:
 
 ```
-mariner-v0.3.0-x86_64-linux-gnu.tar.gz
+mariner-v0.4.0-x86_64-linux-gnu.tar.gz
 ```
 
 Artifact names drop the Rust vendor component, so `x86_64-unknown-linux-gnu`
@@ -27,9 +27,9 @@ It contains:
 Verify the checksum before running it:
 
 ```bash
-curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.3.0/mariner-v0.3.0-x86_64-linux-gnu.tar.gz
-curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.3.0/mariner-v0.3.0-x86_64-linux-gnu.tar.gz.sha256
-sha256sum -c mariner-v0.3.0-x86_64-linux-gnu.tar.gz.sha256
+curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.4.0/mariner-v0.4.0-x86_64-linux-gnu.tar.gz
+curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.4.0/mariner-v0.4.0-x86_64-linux-gnu.tar.gz.sha256
+sha256sum -c mariner-v0.4.0-x86_64-linux-gnu.tar.gz.sha256
 ```
 
 Each artifact also has a sidecar `.sha256` file.
@@ -61,19 +61,20 @@ encoders in your build: `h264_nvenc`, `h264_vaapi`, `h264_qsv`, and so on.
 |---|---|---|---|
 | `x86_64-linux-gnu` | `x86_64-unknown-linux-gnu` | dynamic | Published Linux release build; same target as the Docker image |
 | `x86_64-linux-musl` | `x86_64-unknown-linux-musl` | static | Built when a musl toolchain is available |
+| `aarch64-linux-gnu` | `aarch64-unknown-linux-gnu` | dynamic | ARM64 Linux with glibc |
 | `aarch64-linux-musl` | `aarch64-unknown-linux-musl` | static | ARM64, built when a musl cross toolchain is available |
 | `x86_64-apple-darwin` | `x86_64-apple-darwin` | dynamic | macOS, built on a macOS host |
 | `aarch64-apple-darwin` | `aarch64-apple-darwin` | dynamic | Apple Silicon, built on a macOS host |
 
-Published release artifacts are Linux builds. The 0.3.0 Linux tarball is
-`x86_64-linux-gnu`; static musl tarballs are produced when a musl toolchain is
-available. macOS builds can be produced from source.
+The [v0.4.0 release](https://github.com/mariner-hq/mariner/releases/tag/v0.4.0)
+provides `x86_64-linux-gnu`. The table lists build targets, not six downloads
+for this release. For Linux ARM64, use [Docker](./docker.md) or build from source.
 
 ## Run it
 
 ```bash
-tar xzf mariner-v0.3.0-x86_64-linux-gnu.tar.gz
-cd mariner-v0.3.0-x86_64-linux-gnu
+tar xzf mariner-v0.4.0-x86_64-linux-gnu.tar.gz
+cd mariner-v0.4.0-x86_64-linux-gnu
 ./mariner
 ```
 
@@ -106,7 +107,7 @@ backups_dir = "/var/lib/mariner/backups"
 ```
 
 All writable paths need to be writable by the user that runs the service.
-See the [configuration reference](/reference/configuration).
+See the [configuration reference](../reference/configuration.md).
 
 ## Run as a service
 
@@ -149,4 +150,4 @@ root.
 
 There is no auto-update and no package-manager distribution. The database
 migrations are forward-only; to roll back, restore the pre-upgrade backup with
-the previous binary. See [Backups and recovery](/guide/backups).
+the previous binary. See [Backups and recovery](./backups.md).

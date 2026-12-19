@@ -11,7 +11,7 @@ Create a `compose.yaml`:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.3.0
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     container_name: mariner
     ports:
       - "7797:7797"
@@ -59,8 +59,8 @@ The setup wizard lists candidate media folders under `/media`, `/mnt`, and
 and start the scan. If your files are not detected, add a library manually under
 **Admin → Libraries** and point it at the mounted path.
 
-A scan walks the files, probes each file with ffprobe, matches metadata, and
-fills in artwork. Progress is visible in the admin panel and over the
+Scanning finds your files. Probing and metadata matching continue in the
+background, so titles can appear before their artwork. Progress is visible in the admin panel and over the
 `/api/v1/events` stream.
 
 ## 4. Play something
@@ -75,14 +75,16 @@ streams and the reason for each.
 The quick start only listens on plain HTTP. For access from other devices and
 for secure cookies, put a reverse proxy in front of Mariner and set
 `MARINER_SERVER__TRUSTED_PROXIES` and `MARINER_SERVER__PUBLIC_URL`. See
-[Remote access](/guide/remote-access).
+[Remote access](./remote-access.md).
 
 ## Next steps
 
-- [Configuration](/guide/configuration): environment variables, TOML, and
+- [Watch on iPhone](./iphone.md): connect the v1 release candidate.
+
+- [Configuration](./configuration.md): environment variables, TOML, and
   admin settings.
-- [Libraries and scanning](/guide/libraries): naming, matching, rescans, and
+- [Libraries and scanning](./libraries.md): naming, matching, rescans, and
   schedules.
-- [Hardware transcoding](/guide/docker#hardware-transcoding): pass a GPU into
+- [Hardware transcoding](./docker.md#hardware-transcoding): pass a GPU into
   the container.
-- [Backups](/guide/backups): create and verify a backup before you need it.
+- [Backups](./backups.md): create and verify a backup before you need it.

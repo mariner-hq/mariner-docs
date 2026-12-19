@@ -94,6 +94,6 @@ effect on the next request, not on bytes already sent.
 
 ## Related
 
-- [Playback and streaming](/features/playback)
-- [Users and profiles](/features/users)
-- [Realtime events](/reference/events)
+- [Playback and streaming](./playback.md)
+- [Users and profiles](./users.md)
+- [Realtime events](../reference/events.md)

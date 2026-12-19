@@ -70,7 +70,7 @@ labels:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.3.0
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     environment:
       MARINER_SERVER__BIND_ADDRESS: "0.0.0.0"
       MARINER_SERVER__TRUSTED_PROXIES: "172.17.0.1"
@@ -83,7 +83,7 @@ services:
 ```
 
 A complete example is in
-[`traefik.example`](/examples/traefik.example).
+[`traefik.example`](https://github.com/mariner-hq/mariner-docs/blob/main/docs/public/examples/traefik.example).
 
 ## nginx
 
@@ -113,7 +113,7 @@ server {
 
 `proxy_buffering off` matters for two things: range requests and the
 server-sent event stream. The full server block is in
-[`nginx.example`](/examples/nginx.example).
+[`nginx.example`](https://github.com/mariner-hq/mariner-docs/blob/main/docs/public/examples/nginx.example).
 
 ## Cloudflare Tunnel
 
@@ -131,7 +131,7 @@ Compose:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.3.0
+    image: ghcr.io/mariner-hq/mariner-app:0.4.0
     environment:
       MARINER_SERVER__BIND_ADDRESS: "0.0.0.0"
       MARINER_SERVER__TRUSTED_PROXIES: "172.17.0.1"

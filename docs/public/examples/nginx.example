@@ -3,7 +3,7 @@
 This is a complete nginx server block for proxying HTTP requests to
 Mariner.  It handles:
 
-- TLS termination (certificates managed outside nginx — e.g. Let's Encrypt
+- TLS termination (certificates managed outside nginx: e.g. Let's Encrypt
   via certbot, or Cloudflare Origin CA)
 - WebSocket upgrade (required for future features)
 - Correct `X-Forwarded-*` headers so Mariner can resolve the real client IP
@@ -49,7 +49,7 @@ server {
 
         proxy_http_version 1.1;
 
-        # Forwarded headers — Mariner uses these to resolve the real
+        # Forwarded headers: Mariner uses these to resolve the real
         # client IP, original scheme, and original host.
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -60,7 +60,7 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
 
-        # Timeouts — generous for streaming.
+        # Timeouts: generous for streaming.
         proxy_read_timeout 86400s;
         proxy_send_timeout 86400s;
 

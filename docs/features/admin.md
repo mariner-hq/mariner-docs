@@ -77,7 +77,7 @@ any TVDb or TVmaze rows when those ages are configured. It preserves local
 overrides and NFO data, retries failures with exponential backoff, and reports
 recent results at `GET /api/v1/admin/metadata/refresh/status` (admin only).
 Configure the ages under `[metadata_refresh]`; see the
-[configuration reference](/reference/configuration#metadata-refresh).
+[configuration reference](../reference/configuration.md#metadata-refresh).
 
 ## Media health
 
@@ -134,7 +134,7 @@ Settings that need a restart show a badge after you save them, next to the
 
 Provider keys and provider enabled toggles apply immediately. Provider key
 fields include a **Test key** button; validation and write-only handling are
-described in the [configuration reference](/reference/configuration#providers).
+described in the [configuration reference](../reference/configuration.md#providers).
 
 ## Webhooks
 
@@ -155,7 +155,7 @@ There are two roles: administrator and standard user.
 
 ## Related
 
-- [First run](/guide/first-run)
-- [Libraries and scanning](/guide/libraries)
-- [Backups and recovery](/guide/backups)
-- [Observability](/guide/observability)
+- [First run](../guide/first-run.md)
+- [Libraries and scanning](../guide/libraries.md)
+- [Backups and recovery](../guide/backups.md)
+- [Observability](../guide/observability.md)

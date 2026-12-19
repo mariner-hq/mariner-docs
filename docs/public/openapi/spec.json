@@ -2,12 +2,12 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mariner API",
-    "description": "REST API for Mariner. Every endpoint is authenticated with a session cookie unless noted otherwise.",
+    "description": "Mariner REST API. Use a session cookie or a bearer token for authenticated requests.",
     "license": {
       "name": "MIT OR Apache-2.0",
       "identifier": "MIT OR Apache-2.0"
     },
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/api/v1/activity-feed": {
@@ -2345,7 +2345,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/auth/logout": {
@@ -2435,7 +2438,10 @@
           "503": {
             "description": "OIDC not configured"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/auth/oidc/login": {
@@ -2455,7 +2461,10 @@
           "503": {
             "description": "OIDC not configured"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/auth/pin-override": {
@@ -2561,7 +2570,10 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/backups": {
@@ -4103,7 +4115,10 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/health/live": {
@@ -4124,7 +4139,10 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/health/ready": {
@@ -4155,7 +4173,10 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/hls/{session_id}": {
@@ -4711,6 +4732,24 @@
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "subtitle_track_id",
+            "in": "query",
+            "description": "Embedded bitmap subtitle track id (PGS/DVD) to burn into the transcoded video. Omitted = none; text tracks use the WebVTT endpoint instead.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hdr",
+            "in": "query",
+            "description": "Explicit HDR/10-bit opt-in. Omitted/false = SDR tone-mapped default.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -5433,6 +5472,15 @@
             "schema": {
               "type": "number",
               "format": "double"
+            }
+          },
+          {
+            "name": "hdr",
+            "in": "query",
+            "description": "Explicit HDR/10-bit opt-in for transcodes (default false = SDR tone-mapped).",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -6853,8 +6901,8 @@
         "tags": [
           "libraries"
         ],
-        "summary": "Request cancellation of a running scan (admin only).",
-        "description": "Cancellation is cooperative: the pipeline stops at the next phase boundary\n(or inside the enrichment loop). Already-scanned items persist.",
+        "summary": "Request cancellation of a running scan or its scan-fed background work (admin only).",
+        "description": "Cancellation is cooperative: an in-flight walk aborts promptly without mutating\nthe DB; queued-not-started enrichment/probe work from the scan run is cancelled\nwhile in-flight tasks finish; already-applied scan results persist.",
         "operationId": "cancel_scan",
         "parameters": [
           {
@@ -7185,6 +7233,32 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/locale/boot.js": {
+      "get": {
+        "tags": [
+          "locale"
+        ],
+        "summary": "Render-blocking boot script for interface language selection. Public because\nthe login and guest pages also need the server default and device language.",
+        "operationId": "locale_boot_script",
+        "responses": {
+          "200": {
+            "description": "JavaScript that exposes the locale boot payload",
+            "content": {
+              "application/javascript": {}
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       }
     },
     "/api/v1/me/devices": {
@@ -8017,7 +8091,7 @@
             }
           },
           "404": {
-            "description": "Party not found",
+            "description": "Party or subtitle track not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -8028,6 +8102,16 @@
           },
           "409": {
             "description": "Conflict, party ended, or the caller lost access to the item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Subtitle track is not a burnable embedded bitmap track",
             "content": {
               "application/json": {
                 "schema": {
@@ -9336,7 +9420,7 @@
         }
       }
     },
-    "/api/v1/share-tokens/{token}": {
+    "/api/v1/share-tokens/{id}": {
       "delete": {
         "tags": [
           "share-tokens"
@@ -9345,9 +9429,9 @@
         "operationId": "revoke_share_token",
         "parameters": [
           {
-            "name": "token",
+            "name": "id",
             "in": "path",
-            "description": "The share token to revoke",
+            "description": "The opaque share token id to revoke",
             "required": true,
             "schema": {
               "type": "string"
@@ -9370,19 +9454,19 @@
         }
       }
     },
-    "/api/v1/share-tokens/{token}/purge": {
+    "/api/v1/share-tokens/{id}/purge": {
       "delete": {
         "tags": [
           "share-tokens"
         ],
         "summary": "Hard-delete a share token, removes the row entirely, so the admin's\noversight view forgets the link ever existed. Admin only.",
-        "description": "Revocation (the plain `DELETE /share-tokens/{token}`) keeps the row with\n`revoked_at` set; purge is for when the link should be forgotten, not just\nkilled. 401 when the token never existed.",
+        "description": "Revocation (the plain `DELETE /share-tokens/{id}`) keeps the row with\n`revoked_at` set; purge is for when the link should be forgotten, not just\nkilled. 401 when the token never existed.",
         "operationId": "purge_share_token",
         "parameters": [
           {
-            "name": "token",
+            "name": "id",
             "in": "path",
-            "description": "The share token to delete",
+            "description": "The opaque share token id to delete",
             "required": true,
             "schema": {
               "type": "string"
@@ -9444,7 +9528,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/hls/{session_id}": {
@@ -9496,7 +9583,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/hls/{session_id}/{path}": {
@@ -9548,7 +9638,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items": {
@@ -9633,7 +9726,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}": {
@@ -9686,7 +9782,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}/hls": {
@@ -9733,6 +9832,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "subtitle_track_id",
+            "in": "query",
+            "description": "Embedded bitmap subtitle track id (PGS/DVD) to burn into the transcoded video. Omitted = none; text tracks use the WebVTT endpoint instead.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -9764,7 +9872,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}/images/{kind}": {
@@ -9819,7 +9930,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}/stream": {
@@ -9903,7 +10017,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}/subtitles": {
@@ -9959,7 +10076,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}/subtitles/{track_id}": {
@@ -10020,7 +10140,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/items/{id}/technical-info": {
@@ -10073,7 +10196,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/seasons/{id}/images/{kind}": {
@@ -10128,7 +10254,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/seasons/{id}/items": {
@@ -10201,7 +10330,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/shows/{id}": {
@@ -10254,7 +10386,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/share/{token}/shows/{id}/images/{kind}": {
@@ -10309,7 +10444,10 @@
           "500": {
             "description": "Internal server error"
           }
-        }
+        },
+        "security": [
+          {}
+        ]
       }
     },
     "/api/v1/shows": {
@@ -11133,7 +11271,16 @@
           "500": {
             "description": "Active theme could not be resolved"
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ]
       }
     },
     "/api/v1/themes": {
@@ -12581,7 +12728,8 @@
         ],
         "properties": {
           "token": {
-            "type": "string"
+            "type": "string",
+            "description": "Opaque session token. Send it as `Authorization: Bearer <token>` on API\nrequests or rely on the `mariner_session` cookie set by the same response."
           },
           "user": {
             "$ref": "#/components/schemas/UserResponse"
@@ -12755,13 +12903,6 @@
           }
         }
       },
-      "CardShape": {
-        "type": "string",
-        "enum": [
-          "poster",
-          "landscape"
-        ]
-      },
       "CastSummary": {
         "type": "object",
         "description": "Lightweight cast reference for embedding in item responses.",
@@ -12854,13 +12995,6 @@
           }
         }
       },
-      "ChromeMode": {
-        "type": "string",
-        "enum": [
-          "glass",
-          "flat"
-        ]
-      },
       "ClearOverrideRequest": {
         "type": "object",
         "description": "Request body for clearing a manual override (DELETE).",
@@ -12947,13 +13081,6 @@
           }
         }
       },
-      "ContentWidth": {
-        "type": "string",
-        "enum": [
-          "wide",
-          "boxed"
-        ]
-      },
       "ControlAction": {
         "oneOf": [
           {
@@ -13002,6 +13129,27 @@
                 "format": "double"
               }
             }
+          },
+          {
+            "type": "object",
+            "description": "Select (or clear, with null) the embedded bitmap subtitle track burned\ninto the shared HLS stream.",
+            "required": [
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "set_subtitle"
+                ]
+              },
+              "track_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
           }
         ],
         "description": "Transport-control action (any participant, last writer wins)."
@@ -13015,6 +13163,13 @@
           "path"
         ],
         "properties": {
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional content/matching language (e.g. `ar`, `ar-SA`, `Arabic`);\nomitted uses the server-wide metadata-language fallback."
+          },
           "name": {
             "type": "string",
             "description": "Human-facing name (unique)."
@@ -13191,14 +13346,6 @@
           }
         }
       },
-      "Density": {
-        "type": "string",
-        "enum": [
-          "compact",
-          "comfortable",
-          "spacious"
-        ]
-      },
       "DetectedFolderResponse": {
         "type": "object",
         "description": "A media folder found on the server filesystem during setup.",
@@ -13361,6 +13508,7 @@
           "scan.started",
           "scan.walk_progress",
           "scan.completed",
+          "scan.cancelled",
           "trickplay.generated",
           "trickplay.failed",
           "trickplay.batch_progress"
@@ -13396,7 +13544,8 @@
         "description": "The download options for an item: original file, quality ladder and codecs.",
         "required": [
           "tiers",
-          "codecs"
+          "codecs",
+          "hdr_available"
         ],
         "properties": {
           "codecs": {
@@ -13404,6 +13553,10 @@
             "items": {
               "$ref": "#/components/schemas/DownloadCodecResponse"
             }
+          },
+          "hdr_available": {
+            "type": "boolean",
+            "description": "Whether the server can encode an HDR/10-bit prepared copy."
           },
           "original": {
             "oneOf": [
@@ -13511,6 +13664,10 @@
       "DownloadRequest": {
         "type": "object",
         "properties": {
+          "hdr": {
+            "type": "boolean",
+            "description": "Explicitly request HDR/10-bit output (default false = SDR tone-mapped)."
+          },
           "subtitle_track_id": {
             "type": [
               "string",
@@ -13547,6 +13704,8 @@
           "container",
           "video_codec",
           "audio_codec",
+          "hdr",
+          "delivered_mode",
           "estimated_bytes",
           "created_at"
         ],
@@ -13560,6 +13719,10 @@
           "created_at": {
             "type": "integer",
             "format": "int64"
+          },
+          "delivered_mode": {
+            "type": "string",
+            "description": "Dynamic range actually delivered (`sdr`, `sdr_tone_mapped`, `hdr10`, `hlg`, `sdr10`)."
           },
           "device_label": {
             "type": [
@@ -13594,6 +13757,10 @@
               "null"
             ],
             "format": "int64"
+          },
+          "hdr": {
+            "type": "boolean",
+            "description": "Whether HDR/10-bit output was requested."
           },
           "id": {
             "type": "string"
@@ -13942,6 +14109,87 @@
           }
         }
       },
+      "EpisodeGapShowResponse": {
+        "type": "object",
+        "description": "One matched show's remaining episode-level gaps.",
+        "required": [
+          "id",
+          "title",
+          "local_unmatched",
+          "provider_only",
+          "special_gaps",
+          "local_paths",
+          "provider_slots",
+          "local_paths_truncated",
+          "provider_slots_truncated"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "local_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "local_paths_truncated": {
+            "type": "boolean"
+          },
+          "local_unmatched": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Present local episodes (regular seasons) without real metadata."
+          },
+          "provider_only": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Provider episodes (regular seasons) with no present local file."
+          },
+          "provider_slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provider_slots_truncated": {
+            "type": "boolean"
+          },
+          "special_gaps": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Gaps in specials (season 0), shown separately from the regular headline."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "EpisodeGapsResponse": {
+        "type": "object",
+        "description": "The health report's experimental episode-GAPS section.",
+        "required": [
+          "count",
+          "truncated",
+          "shows"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EpisodeGapShowResponse"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when `count` exceeds the returned `shows` list."
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Standard JSON error body returned by all API endpoints.\n\n# Example\n\n```json\n{\n    \"code\": \"not_found\",\n    \"message\": \"library not found: movies\"\n}\n```",
@@ -13966,6 +14214,7 @@
         "required": [
           "show_id",
           "season_id",
+          "show_title",
           "episode_count",
           "attempt_count"
         ],
@@ -14004,20 +14253,10 @@
           "show_id": {
             "type": "string"
           },
-          "show_name": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "show_title": {
+            "type": "string"
           }
         }
-      },
-      "FocusMode": {
-        "type": "string",
-        "enum": [
-          "subtle",
-          "bold"
-        ]
       },
       "GenerateTrickplayRequest": {
         "type": "object",
@@ -14205,12 +14444,22 @@
           "fallback",
           "unmatched",
           "missing_metadata",
+          "collisions",
+          "episode_gaps",
           "libraries"
         ],
         "properties": {
           "checked_at": {
             "type": "integer",
             "format": "int64"
+          },
+          "collisions": {
+            "$ref": "#/components/schemas/ScanCollisionsResponse",
+            "description": "Present-file episode collisions (both paths)."
+          },
+          "episode_gaps": {
+            "$ref": "#/components/schemas/EpisodeGapsResponse",
+            "description": "Matched shows with remaining episode-level metadata/provider gaps."
           },
           "fallback": {
             "$ref": "#/components/schemas/BucketSplitResponse",
@@ -14255,14 +14504,6 @@
           }
         }
       },
-      "HeroMode": {
-        "type": "string",
-        "enum": [
-          "cinema",
-          "simple",
-          "none"
-        ]
-      },
       "HlsSessionResponse": {
         "type": "object",
         "description": "Response body for a newly-created HLS session (the 200 body of\n`GET /items/{id}/hls`).",
@@ -14271,7 +14512,8 @@
           "master_playlist_url",
           "active_tiers",
           "duration_seconds",
-          "start_seconds"
+          "start_seconds",
+          "delivered_mode"
         ],
         "properties": {
           "active_tiers": {
@@ -14279,6 +14521,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "delivered_mode": {
+            "type": "string",
+            "description": "Dynamic range actually delivered (`sdr`, `sdr_tone_mapped`, `hdr10`, `hlg`, `sdr10`)."
           },
           "duration_seconds": {
             "type": "number",
@@ -15355,6 +15601,13 @@
             "type": "integer",
             "format": "int64"
           },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Content/matching language (normalized ISO 639-1 code, e.g. `ar`);\n`null` inherits the server-wide metadata-language fallback."
+          },
           "last_scan_at": {
             "type": [
               "integer",
@@ -15972,31 +16225,6 @@
           }
         }
       },
-      "MotionMode": {
-        "type": "string",
-        "enum": [
-          "full",
-          "reduced"
-        ]
-      },
-      "NavRole": {
-        "type": "string",
-        "description": "The closed layout vocabulary: an invalid token is a parse error rather than a\nruntime string check.",
-        "enum": [
-          "rail",
-          "top",
-          "tiles",
-          "bottom"
-        ]
-      },
-      "NavSet": {
-        "type": "string",
-        "enum": [
-          "full",
-          "simple",
-          "kid"
-        ]
-      },
       "NeedsReviewPageResponse": {
         "type": "object",
         "description": "One page of the unified needs-review list (Issue 6), the health page's\nMovies / TV Shows columns. Exactly one of `items` / `shows` is populated\nper `type`; `orphan_extras` is TV-only.",
@@ -16442,6 +16670,13 @@
             "format": "double",
             "description": "Media-time window anchor: media time 0 == this content position."
           },
+          "subtitle_track_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Party-selected embedded bitmap subtitle track burned into the shared\nstream, or null when no track is burned in."
+          },
           "tier_names": {
             "type": "array",
             "items": {
@@ -16607,7 +16842,7 @@
               "string",
               "null"
             ],
-            "description": "Human-readable detail for shows (missing poster, episode gaps); `null`\nfor items, whose `bucket` is the whole reason."
+            "description": "Human-readable detail, e.g. \"missing poster\" for a matched movie with\nno artwork, or a show's poster/episode gaps; `null` when none applies."
           },
           "title": {
             "type": "string"
@@ -16792,7 +17027,7 @@
           },
           "section": {
             "type": "string",
-            "description": "\"playback\" | \"subtitles\" | \"accessibility\" | \"onboarding\"."
+            "description": "\"interface\" | \"playback\" | \"subtitles\" | \"accessibility\" | \"discovery\" | \"onboarding\"."
           },
           "source": {
             "type": "string",
@@ -17140,6 +17375,73 @@
           "library_id": {
             "type": "string",
             "description": "The library whose scan pipeline was started."
+          }
+        }
+      },
+      "ScanCollisionResponse": {
+        "type": "object",
+        "description": "One present-file episode collision (both paths plus the claimed slot).",
+        "required": [
+          "library_id",
+          "winner_item_id",
+          "winner_path",
+          "loser_path",
+          "episode_number"
+        ],
+        "properties": {
+          "episode_number": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "library_id": {
+            "type": "string"
+          },
+          "loser_path": {
+            "type": "string"
+          },
+          "season_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "show_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "winner_item_id": {
+            "type": "string"
+          },
+          "winner_path": {
+            "type": "string"
+          }
+        }
+      },
+      "ScanCollisionsResponse": {
+        "type": "object",
+        "description": "The health report's episode-COLLISION section.",
+        "required": [
+          "count",
+          "truncated",
+          "items"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScanCollisionResponse"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when `count` exceeds the returned `items` list."
           }
         }
       },
@@ -17812,9 +18114,9 @@
       },
       "ShareTokenResponse": {
         "type": "object",
-        "description": "A guest share token as exposed to admins.\n\nThe full token value is included so the admin can build the share link.\n`expires_at` is `null` for never-expiring tokens; `revoked_at` is `null`\nwhile the token is active. Revocation is independent of expiry, a\nrevoked token is dead immediately, even if `expires_at` is still in the\nfuture.",
+        "description": "A guest share token as exposed to admins.\n\nThe raw token value is returned **only once**, in the create response, so\nthe admin can build the share link. List responses never contain it; they\nexpose the opaque `id` for revoke/purge. `expires_at` is `null` for\nnever-expiring tokens; `revoked_at` is `null` while the token is active.",
         "required": [
-          "token",
+          "id",
           "scope_type",
           "created_by",
           "created_at"
@@ -17835,6 +18137,10 @@
             ],
             "format": "int64",
             "description": "Token expiry (Unix seconds); null = never expires."
+          },
+          "id": {
+            "type": "string",
+            "description": "Opaque management id, the key for revoke/purge."
           },
           "item_id": {
             "type": [
@@ -17863,8 +18169,11 @@
             "description": "`\"library\"`, `\"item\"`, or `\"server\"`, what the token grants access to."
           },
           "token": {
-            "type": "string",
-            "description": "The token value, embed it in the share link sent to the guest."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The raw token value, present only in the create response."
           }
         }
       },
@@ -18362,6 +18671,7 @@
           "format",
           "source",
           "servable",
+          "burnable",
           "forced",
           "is_default",
           "hearing_impaired",
@@ -18369,6 +18679,10 @@
           "updated_at"
         ],
         "properties": {
+          "burnable": {
+            "type": "boolean",
+            "description": "True when an embedded bitmap subtitle track (PGS/DVD) can be burned into\nan HLS transcode or prepared download copy instead of served as WebVTT."
+          },
           "created_at": {
             "type": "integer",
             "format": "int64"
@@ -18587,18 +18901,14 @@
           }
         }
       },
-      "TargetSize": {
-        "type": "string",
-        "enum": [
-          "standard",
-          "large"
-        ]
-      },
       "TechnicalInfoResponse": {
         "type": "object",
         "description": "An item's probed data and last probe verdict. `summary` is present only for\nan `ok` verdict; a pending or failed probe has no trustworthy summary.",
         "required": [
           "probe_state",
+          "source_hdr",
+          "high_bit_depth",
+          "hdr_output_available",
           "probe_attempts",
           "audio_tracks",
           "subtitle_tracks"
@@ -18609,6 +18919,21 @@
             "items": {
               "$ref": "#/components/schemas/AudioTrackResponse"
             }
+          },
+          "hdr_output_available": {
+            "type": "boolean",
+            "description": "Whether the server has a passing HDR/10-bit output path."
+          },
+          "hdr_output_codec": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Best available HDR output codec (`hevc`/`av1`), when available."
+          },
+          "high_bit_depth": {
+            "type": "boolean",
+            "description": "Whether the primary video stream is higher than 8-bit depth."
           },
           "probe_attempts": {
             "type": "integer",
@@ -18625,6 +18950,10 @@
           "probe_state": {
             "$ref": "#/components/schemas/ProbeStateResponse",
             "description": "`pending`, `ok`, or `failed` (terminal for this file)."
+          },
+          "source_hdr": {
+            "type": "boolean",
+            "description": "Whether the primary video stream is HDR (PQ/HLG or Dolby Vision)."
           },
           "subtitle_tracks": {
             "type": "array",
@@ -18679,6 +19008,18 @@
               "null"
             ]
           },
+          "color_range": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_space": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "color_transfer": {
             "type": [
               "string",
@@ -18695,12 +19036,46 @@
             "type": "integer",
             "format": "int64"
           },
+          "dolby_vision_level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "dolby_vision_profile": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
           "duration_seconds": {
             "type": [
               "number",
               "null"
             ],
             "format": "double"
+          },
+          "mastering_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_content_light_level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "max_frame_average_light_level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
           },
           "resolution_height": {
             "type": [
@@ -18748,19 +19123,6 @@
           }
         }
       },
-      "ThemeCapabilitiesPatch": {
-        "type": "object",
-        "description": "A partial capability set; missing values inherit from the parent package.",
-        "properties": {
-          "showRatingText": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          }
-        },
-        "additionalProperties": false
-      },
       "ThemeEngineResponse": {
         "type": "object",
         "description": "The admin kill switch state.",
@@ -18774,149 +19136,14 @@
           }
         }
       },
-      "ThemeLayoutPatch": {
-        "type": "object",
-        "description": "A partial layout, exactly as a package authors it. Missing roles inherit from\nthe parent package or the defaults.",
-        "properties": {
-          "cards": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/CardShape"
-              }
-            ]
-          },
-          "chrome": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ChromeMode"
-              }
-            ]
-          },
-          "content": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ContentWidth"
-              }
-            ]
-          },
-          "density": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/Density"
-              }
-            ]
-          },
-          "focus": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FocusMode"
-              }
-            ]
-          },
-          "hero": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/HeroMode"
-              }
-            ]
-          },
-          "motion": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/MotionMode"
-              }
-            ]
-          },
-          "nav": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/NavRole"
-              }
-            ]
-          },
-          "navSet": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/NavSet"
-              }
-            ]
-          },
-          "targets": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/TargetSize"
-              }
-            ]
-          },
-          "typeScale": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/TypeScale"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false
-      },
       "ThemeManifest": {
         "type": "object",
-        "description": "A raw theme package as authored on disk. `layout` and `capabilities` are\noptional so a package can inherit them through `extends`.",
         "required": [
           "schema",
           "id",
           "name"
         ],
         "properties": {
-          "capabilities": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ThemeCapabilitiesPatch"
-              }
-            ]
-          },
-          "css": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Optional admin-only, sanitized power-CSS layer (scoped to the package)."
-          },
           "description": {
             "type": [
               "string",
@@ -18931,16 +19158,6 @@
           },
           "id": {
             "type": "string"
-          },
-          "layout": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/ThemeLayoutPatch"
-              }
-            ]
           },
           "name": {
             "type": "string"
@@ -19255,13 +19472,6 @@
           }
         }
       },
-      "TypeScale": {
-        "type": "string",
-        "enum": [
-          "standard",
-          "large"
-        ]
-      },
       "UndoDuplicateResolutionRequest": {
         "type": "object",
         "description": "Body for `POST /admin/duplicates/undo`.",
@@ -19278,6 +19488,13 @@
         "type": "object",
         "description": "Update a library (admin only). Omitted fields keep their values.",
         "properties": {
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional content/matching language; `null`/empty clears to inherit the\nserver fallback, omitted keeps the current value."
+          },
           "name": {
             "type": [
               "string",
@@ -19603,8 +19820,29 @@
           }
         }
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Opaque session token from `POST /api/v1/auth/login` or `POST /api/v1/auth/register`, sent as `Authorization: Bearer <token>`."
+      },
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "mariner_session",
+        "description": "Opaque session token set as the `mariner_session` HttpOnly cookie by login, registration, or the OIDC callback."
+      }
     }
   },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "cookieAuth": []
+    }
+  ],
   "tags": [
     {
       "name": "system",
@@ -19633,6 +19871,10 @@
     {
       "name": "theme",
       "description": "Appearance themes, catalog, per-user selection, and the render-blocking boot payload"
+    },
+    {
+      "name": "locale",
+      "description": "Interface locale, render-blocking language boot payload"
     },
     {
       "name": "users",

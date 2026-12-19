@@ -1,21 +1,20 @@
 # Roadmap
 
-Mariner is built in five lanes. A lane is a direction, not a release date.
-Shipped work stays in the story instead of being re-listed as upcoming.
+[Server v0.4.0](./guide/release.md) is available. The [iPhone app](./guide/iphone.md)
+is a v1 release candidate. Mac and Apple TV clients are planned. The items below
+are priorities, not release dates.
 
 ## Table stakes
 
-**Goal:** Mariner should never lose a basic comparison with the established
-media servers.
+**Goal:** get from a folder of media to a film playing on your screen.
 
 **Shipped:** scanning and metadata, direct play, remux, software and hardware
 transcoding, subtitles, adaptive HLS, trickplay, downloads, resume, smart
 playlists, skip intro and credits, backup and restore, scheduled jobs, guided
 provider setup, TVmaze fallback, scheduled metadata and artwork refresh, a
-one-click setup flow, watch stats, duplicate review, onboarding, and themes.
+one-click setup flow, watch stats, duplicate review, onboarding, palette themes, and a six-language web interface.
 
-**Next:** multi-language UI with locale detection, a Plex, Jellyfin, and Emby
-import wizard, bulk metadata editing, per-profile audio track choice and
+**Next:** a library import wizard, bulk metadata editing, per-profile audio track choice and
 memory, a custom home row builder, a configurable continue-watching floor, a
 WebM remux target, next and previous episode controls, an episode list in the
 player, and mark-watched.
@@ -62,13 +61,14 @@ with years of media.
 **Shipped:** the provider gateway, hot provider configuration, Docker and
 single-binary packaging, webhooks and the activity feed, the HLS session lifecycle, the browse query engine, full
 text search, metadata editing, duplicate review, device management, the job
-queue, the downloads overhaul, and user profiles.
+queue, downloads, user profiles, HDR tone mapping, bitmap subtitle burn-in,
+per-library metadata language, alternate-title search and bearer authentication.
 
-**Next:** HDR tone mapping, a plugin SDK, managed profiles and access schedules,
-per-library metadata language, alternate-title search, subtitle provider
+**Next:** a plugin SDK, managed profiles and access schedules,
+subtitle provider
 verification, live library watching, ASS subtitle burn-in, local media assets,
-music depth, notifications, power profiles, AirPlay, live TV and DVR, deeper
-backup and restore, hardware probe recovery, and native clients.
+music depth, notifications, power profiles, live TV and DVR, deeper
+backup and restore, and hardware probe recovery.
 
 ## How to follow along
 

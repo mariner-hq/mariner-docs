@@ -107,6 +107,6 @@ All guest routes are unauthenticated and validate the token on every request.
 
 ## Related
 
-- [Users and profiles](/features/users)
-- [Watch together](/features/watch-together)
-- [Remote access](/guide/remote-access)
+- [Users and profiles](./users.md)
+- [Watch together](./watch-together.md)
+- [Remote access](../guide/remote-access.md)
