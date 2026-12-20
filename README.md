@@ -4,21 +4,49 @@
     <img src="docs/public/logo-light.svg" width="96" alt="Port Light, the Mariner lighthouse">
   </picture>
 </p>
-<h1 align="center">Mariner documentation</h1>
+<h1 align="center">Mariner Documentation</h1>
 
-The best test of these guides is a first movie night. Start with one folder and one film. Once it plays, invite someone to [watch with you](docs/features/watch-together.md).
+Everything you need to install, configure and use Mariner, from your first library to running a server for an entire household.
 
-## Pick up where you are
+**Current documentation:** Server v0.4.0 · iPhone v1 RC
 
-- **First install:** [Docker](docs/guide/quick-start.md) or [Linux binary](docs/guide/binary.md), then [add your library](docs/guide/libraries.md).
-- **Already running Mariner:** [Server v0.4.0 changes](docs/guide/release.md) · [Backups](docs/guide/backups.md) · [Troubleshooting](docs/guide/troubleshooting.md).
-- **On your phone:** [Connect the iPhone v1 release candidate](docs/guide/iphone.md) · [Remote access](docs/guide/remote-access.md).
-- **Building a client:** [API overview](docs/reference/api.md) · [OpenAPI](docs/public/openapi/spec.json) · [Events](docs/reference/events.md).
+## Where would you like to start?
 
-[All guides](docs/guide) · [Features](docs/features) · [Reference](docs/reference) · [Roadmap](docs/roadmap.md) · [Server](https://github.com/mariner-hq/mariner)
+| | |
+|---|---|
+| **I'm new to Mariner** | [Introduction](docs/guide/introduction.md) · [Quick start](docs/guide/quick-start.md) · [First run](docs/guide/first-run.md) |
+| **I'm setting up a server** | [Docker](docs/guide/docker.md) · [Standalone binary](docs/guide/binary.md) · [Configuration](docs/guide/configuration.md) |
+| **I'm organising my library** | [Libraries](docs/guide/libraries.md) · [Metadata](docs/reference/metadata.md) · [Supported media](docs/reference/media.md) |
+| **I want to watch** | [Playback](docs/features/playback.md) · [iPhone](docs/guide/iphone.md) · [Downloads](docs/features/downloads.md) · [Watch together](docs/features/watch-together.md) |
+| **I'm maintaining a server** | [Remote access](docs/guide/remote-access.md) · [Backups](docs/guide/backups.md) · [Troubleshooting](docs/guide/troubleshooting.md) |
+| **I'm building something** | [API reference](docs/reference/api.md) · [OpenAPI](docs/public/openapi/spec.json) · [Realtime events](docs/reference/events.md) |
 
-## Edit the docs
+[What's new](docs/guide/release.md) · [Roadmap](docs/roadmap.md) · [Mariner Server](https://github.com/mariner-hq/mariner) · [Apple clients](https://github.com/mariner-hq/mariner-apple-clients)
 
-Run `pnpm install --frozen-lockfile` and `pnpm docs:dev` for a local VitePress preview. Check links with `pnpm docs:build` and inspect the result with `pnpm docs:preview`.
+## Working on the documentation
 
-Run `pnpm docs:sync-api` with the server checked out at `../mariner-server`, or pass the path to its `openapi/spec.json`. The [interactive reference](docs/public/api.html) loads the synced document and a local copy of [Scalar](https://github.com/scalar/scalar).
+The documentation site is built with [VitePress](https://vitepress.dev).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm docs:dev
+```
+
+Build and preview the production site:
+
+```sh
+pnpm docs:build
+pnpm docs:preview
+```
+
+The API reference is generated from the server's OpenAPI specification. Run `pnpm docs:sync-api` to refresh it from a neighbouring server checkout.
+
+## Help us improve it
+
+If a guide leaves you wondering what to do next, that's a documentation problem worth fixing. Corrections, clearer explanations and contributions from first-time users are especially welcome.
+
+---
+
+*The people who need documentation most are often the people who know the least about how we built it. We write for them first.*
+
+[Behind the lighthouse](https://github.com/mariner-hq#behind-the-lighthouse)
