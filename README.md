@@ -6,6 +6,9 @@
 </p>
 <h1 align="center">Mariner Documentation</h1>
 
+<p align="center"><strong>Your media. Your server. Your rules, forever.</strong></p>
+<p align="center"><a href="https://github.com/mariner-hq">Mariner</a> · <a href="https://github.com/mariner-hq/mariner-docs">Documentation</a> · <a href="https://github.com/mariner-hq/mariner/releases">Releases</a> · <a href="https://github.com/mariner-hq/mariner-docs/blob/main/docs/roadmap.md">Roadmap</a></p>
+
 Everything you need to install, configure and use Mariner, from your first library to running a server for an entire household.
 
 **Current documentation:** Server v0.4.0 · iPhone v1 RC
@@ -21,7 +24,7 @@ Everything you need to install, configure and use Mariner, from your first libra
 | **I'm maintaining a server** | [Remote access](docs/guide/remote-access.md) · [Backups](docs/guide/backups.md) · [Troubleshooting](docs/guide/troubleshooting.md) |
 | **I'm building something** | [API reference](docs/reference/api.md) · [OpenAPI](docs/public/openapi/spec.json) · [Realtime events](docs/reference/events.md) |
 
-[What's new](docs/guide/release.md) · [Roadmap](docs/roadmap.md) · [Mariner Server](https://github.com/mariner-hq/mariner) · [Apple clients](https://github.com/mariner-hq/mariner-apple-clients)
+[What's new](docs/guide/release.md) · [Mariner Server](https://github.com/mariner-hq/mariner) · [Apple clients](https://github.com/mariner-hq/mariner-apple-clients)
 
 ## Working on the documentation
 
@@ -43,10 +46,15 @@ The API reference is generated from the server's OpenAPI specification. Run `pnp
 
 ## Help us improve it
 
-If a guide leaves you wondering what to do next, that's a documentation problem worth fixing. Corrections, clearer explanations and contributions from first-time users are especially welcome.
+If a guide leaves you wondering what to do next, that's a documentation problem worth fixing. Corrections, clearer explanations and contributions from first-time users are especially welcome. [How to contribute](CONTRIBUTING.md)
 
 ---
 
-*The people who need documentation most are often the people who know the least about how we built it. We write for them first.*
-
-[Behind the lighthouse](https://github.com/mariner-hq#behind-the-lighthouse)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo.svg">
+    <img src="docs/public/logo-light.svg" width="40" alt="">
+  </picture>
+</p>
+<p align="center"><strong>Built by one Mariner, for the rest of us.</strong></p>
+<p align="center"><a href="https://github.com/mariner-hq#behind-the-lighthouse">Behind the Lighthouse</a> · <a href="https://github.com/mariner-hq/.github/blob/main/CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/sponsors/mariner-hq">Support Mariner</a> · <a href="https://github.com/mariner-hq/.github/blob/main/SECURITY.md">Security</a></p>

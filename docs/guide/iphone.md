@@ -39,4 +39,4 @@ Wait for the copy to finish, then open it from **Downloads** in airplane
 mode before leaving. Offline progress stays with that copy on the phone.
 **Signing out removes that account's offline copies.**
 
-[Report an iPhone issue](https://github.com/mariner-hq/mariner-apple-clients/issues/new?template=bug_report.md)
+[Report an iPhone issue](https://github.com/mariner-hq/mariner-apple-clients/issues/new?template=bug_report.yml)
