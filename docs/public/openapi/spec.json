@@ -7,7 +7,7 @@
       "name": "MIT OR Apache-2.0",
       "identifier": "MIT OR Apache-2.0"
     },
-    "version": "0.4.0"
+    "version": "0.4.3"
   },
   "paths": {
     "/api/v1/activity-feed": {
@@ -1988,7 +1988,7 @@
         "tags": [
           "music"
         ],
-        "summary": "List an album's tracks, paginated and fully enriched, ordered by track\nnumber.",
+        "summary": "List an album's tracks, paginated as summary cards, ordered by track\nnumber.",
         "operationId": "get_album_items",
         "parameters": [
           {
@@ -2231,7 +2231,7 @@
         "tags": [
           "music"
         ],
-        "summary": "List every track by an artist (across albums), paginated and fully\nenriched, ordered by album title then track number.",
+        "summary": "List every track by an artist (across albums), paginated as summary cards,\nordered by album title then track number.",
         "operationId": "get_artist_items",
         "parameters": [
           {
@@ -2856,7 +2856,7 @@
           "browse"
         ],
         "summary": "List the viewer's favorited media items for a compound query.",
-        "description": "Flat `ItemResponse` entries, favorites are file-level, so episodes surface\ndirectly rather than rolling up into their show.",
+        "description": "Flat `ItemSummaryResponse` entries, favorites are file-level, so episodes\nsurface directly rather than rolling up into their show.",
         "operationId": "browse_favorites",
         "requestBody": {
           "content": {
@@ -3195,7 +3195,7 @@
         "tags": [
           "collections"
         ],
-        "summary": "List a collection's members as a mixed items+shows union, paginated and\nfully enriched, episodes never surface (they collapse into their show),\nmatching search/genre/person.",
+        "summary": "List a collection's members as a mixed items+shows union of summary cards,\npaginated, episodes never surface (they collapse into their show),\nmatching search/genre/person.",
         "operationId": "get_collection_items",
         "parameters": [
           {
@@ -3404,17 +3404,17 @@
         "tags": [
           "playback"
         ],
-        "summary": "List in-progress items (position at or above the 5% floor, not completed),\nmost recently updated first, fully enriched.",
+        "summary": "List in-progress items (position at or above the 5% floor, not completed),\nmost recently updated first, as card summaries with their saved resume\nposition.",
         "operationId": "get_continue_watching",
         "responses": {
           "200": {
-            "description": "In-progress items, most recent first, each with its saved resume position",
+            "description": "In-progress card summaries, most recent first, each with its saved resume position",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ItemResponse"
+                    "$ref": "#/components/schemas/ItemSummaryResponse"
                   }
                 }
               }
@@ -3665,6 +3665,553 @@
         }
       }
     },
+    "/api/v1/downloads/{id}/file/ticket": {
+      "post": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Mint or refresh a ticket using the viewer session. Existing tickets remain valid.\nA 202 starts one shared scan; schedule the readiness GET with its bearer.\nX-Mariner-Download-Tickets: 1 distinguishes handled responses from unknown routes.",
+        "operationId": "issue_prepared_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadTicketResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Indexing; Retry-After: 2",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadReadinessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, expired, deleted or inaccessible; do not automatically recreate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preparation incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Representation changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Attachment exceeds the 512 GiB verification limit; do not retry this representation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity reached; retry with backoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Revoke all readiness and transfer tickets for this session and attachment.",
+        "operationId": "revoke_prepared_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked or already absent"
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Session lookup failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/downloads/{id}/file/ticket/ready": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Wait up to 240 seconds for a content digest. Retry with the same readiness\nbearer after disconnect or 202. Only a 200 bearer can fetch bytes.",
+        "operationId": "await_prepared_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadTicketResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Still indexing; Retry-After: 2",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadReadinessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked readiness ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or inaccessible attachment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preparation incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Representation changed; mint again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity reached; retry with backoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Server shutting down; mint again after restart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "downloadReadiness": []
+          }
+        ]
+      }
+    },
+    "/api/v1/downloads/{id}/file/transfer": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Fetch verified bytes with the transfer bearer alone. Append only an exact\n206 range with matching strong ETag and total size. A 200 replaces the file.",
+        "operationId": "transfer_prepared",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Single quoted ticket ETag",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "description": "One byte range",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "If-Range",
+            "in": "header",
+            "description": "Only a matching strong ETag permits a partial response",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full attachment",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Schema-only marker: the response is a binary stream, never a JSON array."
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Verified single byte range",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Schema-only marker: the response is a binary stream, never a JSON array."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked transfer ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or inaccessible attachment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preparation incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Representation changed or validator mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Unsatisfiable range",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity reached; retry with backoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "downloadTransfer": []
+          }
+        ]
+      }
+    },
     "/api/v1/downloads/{id}/retry": {
       "post": {
         "tags": [
@@ -3760,7 +4307,7 @@
         "tags": [
           "favorites"
         ],
-        "summary": "List the viewer's favorites, most recently added first, paginated\nand fully enriched.",
+        "summary": "List the viewer's favorites, most recently added first, paginated as\nsummary cards.",
         "operationId": "list_favorites",
         "parameters": [
           {
@@ -4628,6 +5175,553 @@
         }
       }
     },
+    "/api/v1/items/{id}/download/original/ticket": {
+      "post": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Mint or refresh a ticket using the viewer session. Existing tickets remain valid.\nA 202 starts one shared scan; schedule the readiness GET with its bearer.\nX-Mariner-Download-Tickets: 1 distinguishes handled responses from unknown routes.",
+        "operationId": "issue_original_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadTicketResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Indexing; Retry-After: 2",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadReadinessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing, expired, deleted or inaccessible; do not automatically recreate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preparation incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Representation changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Attachment exceeds the 512 GiB verification limit; do not retry this representation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity reached; retry with backoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Revoke all readiness and transfer tickets for this session and attachment.",
+        "operationId": "revoke_original_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked or already absent"
+          },
+          "401": {
+            "description": "Session required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Session lookup failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/items/{id}/download/original/ticket/ready": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Wait up to 240 seconds for a content digest. Retry with the same readiness\nbearer after disconnect or 202. Only a 200 bearer can fetch bytes.",
+        "operationId": "await_original_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Transfer ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadTicketResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Still indexing; Retry-After: 2",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadReadinessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked readiness ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or inaccessible attachment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preparation incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Representation changed; mint again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity reached; retry with backoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Server shutting down; mint again after restart",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "downloadReadiness": []
+          }
+        ]
+      }
+    },
+    "/api/v1/items/{id}/download/original/transfer": {
+      "get": {
+        "tags": [
+          "downloads"
+        ],
+        "summary": "Fetch verified bytes with the transfer bearer alone. Append only an exact\n206 range with matching strong ETag and total size. A 200 replaces the file.",
+        "operationId": "transfer_original",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Single quoted ticket ETag",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "description": "One byte range",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "If-Range",
+            "in": "header",
+            "description": "Only a matching strong ETag permits a partial response",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full attachment",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Schema-only marker: the response is a binary stream, never a JSON array."
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Verified single byte range",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Length": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Schema-only marker: the response is a binary stream, never a JSON array."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked transfer ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing or inaccessible attachment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Preparation incomplete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Representation changed or validator mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Unsatisfiable range",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "If-Match required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity reached; retry with backoff",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "downloadTransfer": []
+          }
+        ]
+      }
+    },
     "/api/v1/items/{id}/enrich": {
       "post": {
         "tags": [
@@ -4713,6 +5807,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "playback_sync",
+            "in": "query",
+            "description": "After playback-sync transport_read_only discovery, send true on every mint including retries and seeks. Suppresses history writes, not authorization or stream events.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -5419,6 +6522,213 @@
         }
       }
     },
+    "/api/v1/items/{id}/playback-sync": {
+      "get": {
+        "tags": [
+          "playback"
+        ],
+        "summary": "Discover playback sync by reading an accessible item: version 1, outcome `current`.\nMissing progress returns a null state, not a 404. Treat unsupported versions as read-only.",
+        "operationId": "get_playback_sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Media item id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Viewer snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackSyncResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Missing or inaccessible item"
+          },
+          "422": {
+            "description": "Invalid item id"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "playback"
+        ],
+        "summary": "Save against the observed revision. Progress cannot undo completion: use replay\nagainst a known completion. Explicit reset clears current progress and completion,\nreturning null state while retaining lifetime plays, watch statistics and revision. Never\nreset on ordinary restart or download removal. Use a fresh mutation UUID per\nimmutable request and retry with exactly the same payload. Probed duration wins;\nbelow 5% is ignored, at least 95% completes. An identical last accepted mutation\nreturns duplicate; stale or unsafe writes return conflict. Consume the returned\nsnapshot, never rebase an obsolete mutation. Ordering ignores device clocks.\nFor every intent, send expected_viewer from discovery to fence account changes.\nOmission or null is supported for compatibility: the write is scoped solely\nto the currently authenticated account, with no account-change protection.",
+        "operationId": "put_playback_sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Media item id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaybackSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Applied, duplicate, conflict or below_floor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackSyncResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Missing or inaccessible item"
+          },
+          "409": {
+            "description": "expected_viewer differs from authenticated account. Discard this session; do not retry."
+          },
+          "413": {
+            "description": "Body exceeds 4096 bytes"
+          },
+          "422": {
+            "description": "Invalid id, mutation or seconds"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "playback"
+        ],
+        "summary": "Register one intentional online playback start and return the current snapshot.\nThis does not claim progress. Echo launch_id with each eligible save. A newer\nstart may overtake older online progress on its first save. Never register\nagain for reconnects, transport retries or offline uploads. A superseded\nplayer continues locally and stops writing on conflict.",
+        "operationId": "launch_playback_sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Media item id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ordered launch and viewer snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackSyncResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Missing or inaccessible item"
+          },
+          "422": {
+            "description": "Invalid item id"
+          }
+        }
+      }
+    },
+    "/api/v1/items/{id}/related": {
+      "get": {
+        "tags": [
+          "items"
+        ],
+        "summary": "Up to 20 related local movies, ranked by franchise, leading cast and\ngenre affinity with original country and language. The total describes\nthis bounded rail. Insufficient evidence yields an empty items array.",
+        "operationId": "related_movies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Source movie id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked movie summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedLibraryItemsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/items/{id}/stream": {
       "get": {
         "tags": [
@@ -5435,6 +6745,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "playback_sync",
+            "in": "query",
+            "description": "After playback-sync transport_read_only discovery, send true on every GET including seeks and retries. Suppresses history writes, not authorization or stream events.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -8167,6 +9486,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Failed to initialize the connection; retry the handshake",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -8581,7 +9910,7 @@
           "people"
         ],
         "summary": "Get paginated media items and shows a person is credited in (cast or crew).",
-        "description": "Each entry is a movie/track with effective metadata, genres, cast, and crew\nor a TV show, episodes never surface directly, they roll up into their\nshow (same semantic as search). Entries are ordered by title across the\ncombined items+shows union.",
+        "description": "Each entry is a movie/track summary card or a TV show summary card with its\nepisode count, episodes never surface directly, they roll up into their\nshow (same semantic as search). Entries are ordered by title across the\ncombined items+shows union.",
         "operationId": "get_person_credits",
         "parameters": [
           {
@@ -8711,6 +10040,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/playback-sync/snapshots": {
+      "post": {
+        "tags": [
+          "playback"
+        ],
+        "summary": "Read a single consistent snapshot in request order. Null snapshot means missing or\ninaccessible; only a non-null snapshot with null state indicates absent history.",
+        "operationId": "playback_snapshots",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaybackSnapshotsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Ordered viewer snapshots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackSnapshotsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "413": {
+            "description": "Body exceeds 4096 bytes"
+          },
+          "422": {
+            "description": "Expected 1..50 distinct media UUIDs"
           }
         }
       }
@@ -8965,7 +10334,7 @@
         "tags": [
           "shows"
         ],
-        "summary": "List a season's episodes, paginated and fully enriched, ordered by episode\nnumber.",
+        "summary": "List a season's episodes, paginated as summary cards, ordered by episode\nnumber.",
         "operationId": "get_season_items",
         "parameters": [
           {
@@ -9000,7 +10369,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated episodes with effective metadata",
+            "description": "Paginated episode summaries with effective metadata",
             "content": {
               "application/json": {
                 "schema": {
@@ -10480,13 +11849,13 @@
         ],
         "responses": {
           "200": {
-            "description": "List of shows",
+            "description": "Show summary cards",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ShowResponse"
+                    "$ref": "#/components/schemas/ShowSummaryResponse"
                   }
                 }
               }
@@ -10707,7 +12076,7 @@
         "tags": [
           "shows"
         ],
-        "summary": "List every episode of a show (across all seasons), paginated and fully\nenriched, ordered by season number then episode number.",
+        "summary": "List every episode of a show (across all seasons), paginated as summary\ncards, ordered by season number then episode number.",
         "operationId": "get_show_items",
         "parameters": [
           {
@@ -10742,7 +12111,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Paginated episodes with effective metadata",
+            "description": "Paginated episode summaries with effective metadata",
             "content": {
               "application/json": {
                 "schema": {
@@ -11122,7 +12491,7 @@
         "tags": [
           "smart-playlists"
         ],
-        "summary": "Evaluate a smart playlist at read time through the shared browse engine:\nrun its saved filter against the current library state, paginated and fully\nenriched. Every read re-runs the query, never materialized.",
+        "summary": "Evaluate a smart playlist at read time through the shared browse engine:\nrun its saved filter against the current library state, paginated as card\nsummaries. Every read re-runs the query, never materialized.",
         "operationId": "get_playlist_items",
         "parameters": [
           {
@@ -11157,7 +12526,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Structured library entries matching the playlist's filter, a TV hit carries its full seasons",
+            "description": "Structured library summary entries matching the playlist's filter",
             "content": {
               "application/json": {
                 "schema": {
@@ -12459,6 +13828,11 @@
             "format": "int64",
             "description": "Total completed viewings, rewatches included."
           },
+          "total_started_items": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Distinct titles with current progress or at least one lifetime play.\nOlder servers omit this completion-rate denominator."
+          },
           "total_watched_seconds": {
             "type": "integer",
             "format": "int64"
@@ -13661,6 +15035,24 @@
           }
         }
       },
+      "DownloadReadinessResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "expires_at"
+        ],
+        "properties": {
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unix seconds. Session revocation, restart or explicit revocation can end it earlier."
+          },
+          "token": {
+            "type": "string",
+            "description": "Bearer for the corresponding readiness GET only. Never put it in a URL."
+          }
+        }
+      },
       "DownloadRequest": {
         "type": "object",
         "properties": {
@@ -13820,6 +15212,34 @@
               "null"
             ],
             "description": "`playback_active` when the preparation is parked behind playback."
+          }
+        }
+      },
+      "DownloadTicketResponse": {
+        "type": "object",
+        "required": [
+          "token",
+          "expires_at",
+          "etag",
+          "file_size"
+        ],
+        "properties": {
+          "etag": {
+            "type": "string",
+            "description": "Quoted lowercase SHA-256 of the entire attachment. Send verbatim in If-Match."
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unix seconds. Session revocation, restart or explicit revocation can end it earlier."
+          },
+          "file_size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "token": {
+            "type": "string",
+            "description": "Bearer for the corresponding transfer GET only. Never put it in a URL."
           }
         }
       },
@@ -14276,6 +15696,7 @@
         "description": "A genre as exposed over the API, includes item count for UI badges and a\nrepresentative poster for the genre card.",
         "required": [
           "id",
+          "key",
           "name",
           "item_count",
           "created_at",
@@ -14299,8 +15720,13 @@
             "type": "integer",
             "format": "int64"
           },
+          "key": {
+            "type": "string",
+            "description": "Stable canonical taxonomy key (e.g. `science_fiction`); open-tail\ngenres use a deterministic ASCII `open_*` key."
+          },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Canonical English display name for catalog concepts (provider label\nfallback for open-tail); clients localize by `key`."
           },
           "updated_at": {
             "type": "integer",
@@ -14313,14 +15739,20 @@
         "description": "Lightweight genre reference for embedding in item responses.",
         "required": [
           "id",
+          "key",
           "name"
         ],
         "properties": {
           "id": {
             "type": "string"
           },
+          "key": {
+            "type": "string",
+            "description": "Stable canonical taxonomy key (e.g. `science_fiction`). Clients use it\nto select their localized label; open-tail genres use an `open_*` key."
+          },
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Canonical English display name for catalog concepts; for open-tail\ngenres, the provider's display label used as the English fallback."
           }
         }
       },
@@ -14580,14 +16012,14 @@
           "continue_watching": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemResponse"
+              "$ref": "#/components/schemas/ItemSummaryResponse"
             },
             "description": "Continue-watching, in-progress items, most recent first, each with\nits saved resume position. Never artwork-filtered (user action); the\nepisode → season → show poster fallback is resolved server-side\n(`art_chain_resolved`)."
           },
           "favorites": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemResponse"
+              "$ref": "#/components/schemas/ItemSummaryResponse"
             },
             "description": "The viewer's favorites, newest first, capped for the home rail. Never\nartwork-filtered (user action); the episode → season → show poster\nfallback is resolved server-side (`art_chain_resolved`)."
           },
@@ -14615,7 +16047,7 @@
           "up_next": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemResponse"
+              "$ref": "#/components/schemas/ItemSummaryResponse"
             },
             "description": "Up next, the episode to play next for shows the viewer has finished\nat least one episode of, most recently progressed show first. Each\nentry carries its show's title and season number so the card can label\nit; never artwork-filtered (user action), art chain resolved\nserver-side. Empty when the viewer has finished nothing."
           }
@@ -15008,6 +16440,272 @@
           }
         }
       },
+      "ItemSummaryResponse": {
+        "type": "object",
+        "description": "A card/listing-sized media item: scalar effective metadata and viewer state\nonly. Detail collections (genres, cast, crew, trailers, companies) live on\n`ItemResponse` for single-item detail endpoints.",
+        "required": [
+          "id",
+          "library_id",
+          "path",
+          "size",
+          "mtime",
+          "created_at",
+          "updated_at",
+          "title",
+          "art_chain_resolved",
+          "needs_review",
+          "has_overrides",
+          "favorited"
+        ],
+        "properties": {
+          "album_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Album this track belongs to; NULL for movies/TV."
+          },
+          "art_chain_resolved": {
+            "type": "boolean",
+            "description": "True when the payload's artwork is final, the server already walked\nthe episode → season → show poster chain for this item (the home feed's\ncontinue-watching and favorites lists). The client renders `poster_url`\nas-is and skips its own fallback lookups; a null `poster_url` here\nmeans no artwork exists anywhere up the chain. `false` (the default)\non every other surface, where the client-side walk still applies."
+          },
+          "backdrop_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Landscape artwork, the poster stays the universal fallback."
+          },
+          "budget": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Movie budget in USD (movies only)."
+          },
+          "content_rating": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Content rating (e.g. \"PG-13\", \"TV-MA\"); NULL when unknown."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "duration_seconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Item duration in seconds at the time the position was saved, set only\non playback-list responses; null elsewhere."
+          },
+          "episode_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Episode number within its season; NULL for movies/music."
+          },
+          "favorited": {
+            "type": "boolean",
+            "description": "Whether the viewer has favorited this item."
+          },
+          "has_overrides": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "library_id": {
+            "type": "string"
+          },
+          "mariner_popularity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Normalized Mariner attention score (0-100) aggregated across all sources."
+          },
+          "mariner_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Normalized Mariner quality score (0-100) aggregated across all sources."
+          },
+          "missing_since": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "mtime": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "description": "True when the provider match was auto-selected from ambiguous results\nand still needs human review, drives the best-effort badge."
+          },
+          "original_country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Country of origin."
+          },
+          "original_language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Original language (BCP 47-ish code, e.g. \"en\")."
+          },
+          "overview": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "position_seconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Resume position in seconds, set only on playback-list responses\n(`/continue-watching`); null elsewhere."
+          },
+          "poster_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "release_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revenue": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Movie revenue in USD (movies only)."
+          },
+          "runtime": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "season_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "TV season this episode belongs to; NULL for movies/music."
+          },
+          "season_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The episode's season number, set only on the home feed's `up_next`\nlist (the `Show · S2E5` context line); null elsewhere."
+          },
+          "show_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The show's title, set only on the home feed's `up_next` list, where\nthe card labels the episode with its show; null elsewhere."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Release/broadcast status (\"Released\", \"Returning Series\", …)."
+          },
+          "tagline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Movie tagline (movies only)."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "track_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Track number within its album; NULL for movies/TV."
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vote_average": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "vote_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "JobKindOptionResponse": {
         "type": "object",
         "description": "One selectable kind in the queue's kind filter.",
@@ -15359,7 +17057,7 @@
             ],
             "properties": {
               "item": {
-                "$ref": "#/components/schemas/ItemResponse"
+                "$ref": "#/components/schemas/ItemSummaryResponse"
               },
               "kind": {
                 "type": "string",
@@ -15378,7 +17076,7 @@
             ],
             "properties": {
               "item": {
-                "$ref": "#/components/schemas/ItemResponse"
+                "$ref": "#/components/schemas/ItemSummaryResponse"
               },
               "kind": {
                 "type": "string",
@@ -15393,29 +17091,27 @@
             "title": "TvLibraryItem",
             "required": [
               "show",
-              "seasons",
+              "episode_count",
               "kind"
             ],
             "properties": {
+              "episode_count": {
+                "type": "integer",
+                "format": "int64"
+              },
               "kind": {
                 "type": "string",
                 "enum": [
                   "tv"
                 ]
               },
-              "seasons": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/TvSeasonEntryResponse"
-                }
-              },
               "show": {
-                "$ref": "#/components/schemas/ShowResponse"
+                "$ref": "#/components/schemas/ShowSummaryResponse"
               }
             }
           }
         ],
-        "description": "A structured, type-tagged library entry, the only shape browse/listing\nsurfaces return. A TV entry carries its full show → seasons → episodes\nsubtree, so a show's episodes never spill into a flat item list."
+        "description": "A structured, type-tagged library entry, the only shape browse/listing\nsurfaces return. A TV entry carries its show summary and total episode\ncount, never its season/episode subtree."
       },
       "LibraryMountResponse": {
         "type": "object",
@@ -16359,7 +18055,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ItemResponse"
+              "$ref": "#/components/schemas/ItemSummaryResponse"
             }
           },
           "limit": {
@@ -16905,6 +18601,66 @@
           }
         }
       },
+      "PlaybackSnapshotItem": {
+        "type": "object",
+        "required": [
+          "media_item_id",
+          "snapshot"
+        ],
+        "properties": {
+          "media_item_id": {
+            "type": "string"
+          },
+          "snapshot": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaybackSyncResponse",
+                "description": "Null means unavailable, never evidence of deletion or completion."
+              }
+            ]
+          }
+        }
+      },
+      "PlaybackSnapshotsRequest": {
+        "type": "object",
+        "required": [
+          "item_ids"
+        ],
+        "properties": {
+          "item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Distinct media UUIDs; alternate spellings of the same UUID count as duplicates.",
+            "maxItems": 50,
+            "minItems": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlaybackSnapshotsResponse": {
+        "type": "object",
+        "required": [
+          "version",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaybackSnapshotItem"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PlaybackStateResponse": {
         "type": "object",
         "description": "A playback resume state as exposed over the API.",
@@ -16933,6 +18689,222 @@
           "updated_at": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "PlaybackSyncOutcome": {
+        "type": "string",
+        "enum": [
+          "current",
+          "applied",
+          "conflict",
+          "duplicate",
+          "below_floor"
+        ]
+      },
+      "PlaybackSyncRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "mutation_id",
+              "position_seconds",
+              "duration_seconds",
+              "intent"
+            ],
+            "properties": {
+              "base_revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int64",
+                "description": "Omit only on a never-recorded item.",
+                "minimum": 0
+              },
+              "duration_seconds": {
+                "type": "number",
+                "format": "double",
+                "maximum": 31536000,
+                "exclusiveMinimum": 0
+              },
+              "expected_viewer": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "intent": {
+                "type": "string",
+                "enum": [
+                  "progress"
+                ]
+              },
+              "launch_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "mutation_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "position_seconds": {
+                "type": "number",
+                "format": "double",
+                "maximum": 31536000,
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "mutation_id",
+              "base_revision",
+              "position_seconds",
+              "duration_seconds",
+              "intent"
+            ],
+            "properties": {
+              "base_revision": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "duration_seconds": {
+                "type": "number",
+                "format": "double",
+                "maximum": 31536000,
+                "exclusiveMinimum": 0
+              },
+              "expected_viewer": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "intent": {
+                "type": "string",
+                "enum": [
+                  "replay"
+                ]
+              },
+              "launch_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "mutation_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "position_seconds": {
+                "type": "number",
+                "format": "double",
+                "maximum": 31536000,
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "mutation_id",
+              "base_revision",
+              "intent"
+            ],
+            "properties": {
+              "base_revision": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "expected_viewer": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "intent": {
+                "type": "string",
+                "enum": [
+                  "reset"
+                ]
+              },
+              "mutation_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "PlaybackSyncResponse": {
+        "type": "object",
+        "description": "The current authenticated viewer's authoritative playback snapshot.",
+        "required": [
+          "viewer_id",
+          "version",
+          "transport_read_only",
+          "batch_limit",
+          "revision",
+          "state",
+          "outcome"
+        ],
+        "properties": {
+          "batch_limit": {
+            "type": "integer",
+            "description": "Maximum distinct items per playback snapshots request.",
+            "minimum": 0
+          },
+          "launch_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Only returned by POST at playback launch. Echo on online saves for this launch."
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/PlaybackSyncOutcome"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Zero only if never recorded. Resets also advance this fence."
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaybackStateResponse",
+                "description": "Null for no state; a nonzero revision then denotes a reset. Legacy\nanchors with unknown or invalid duration use 0/0; invalid positions use\nzero with valid duration preserved. These are non-resumable, not resets.\nNever infer completion from position, even at the exact end."
+              }
+            ]
+          },
+          "transport_read_only": {
+            "type": "boolean",
+            "description": "Send playback_sync=true on authenticated stream and HLS session GETs."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Protocol version. Clients must recognize this before attempting sync writes."
+          },
+          "viewer_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Authenticated account, not profile. Bind writes with expected_viewer."
           }
         }
       },
@@ -18442,6 +20414,169 @@
           }
         }
       },
+      "ShowSummaryResponse": {
+        "type": "object",
+        "description": "A show card as returned by listing endpoints: scalar show metadata only,\nwithout episodes or aggregated credits. Detail reads use `ShowResponse`.",
+        "required": [
+          "id",
+          "library_id",
+          "title",
+          "needs_review",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "average_runtime": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Average episode runtime in minutes."
+          },
+          "backdrop_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Landscape artwork, the poster stays the universal fallback."
+          },
+          "content_rating": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "first_aired": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "First air date (unix seconds)."
+          },
+          "id": {
+            "type": "string"
+          },
+          "last_aired": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Last air date (unix seconds)."
+          },
+          "library_id": {
+            "type": "string"
+          },
+          "mariner_popularity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Normalized Mariner attention score (0-100) aggregated across all sources."
+          },
+          "mariner_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Normalized Mariner quality score (0-100) aggregated across all sources."
+          },
+          "needs_review": {
+            "type": "boolean",
+            "description": "True when any present episode still needs human review."
+          },
+          "next_aired": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Next air date (unix seconds)."
+          },
+          "original_country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Country of origin."
+          },
+          "original_language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Original language (BCP 47-ish code, e.g. \"en\")."
+          },
+          "original_network": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "First broadcast network."
+          },
+          "overview": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "poster_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Provider popularity/score signal."
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Broadcast status (\"Ended\", \"Returning Series\", …)."
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "SmartPlaylistRequest": {
         "type": "object",
         "description": "Request body for creating (POST) or fully replacing (PUT) a playlist.",
@@ -19453,25 +21588,6 @@
           }
         }
       },
-      "TvSeasonEntryResponse": {
-        "type": "object",
-        "description": "One season inside a TV library entry, with its episodes.",
-        "required": [
-          "season",
-          "episodes"
-        ],
-        "properties": {
-          "episodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ItemResponse"
-            }
-          },
-          "season": {
-            "$ref": "#/components/schemas/SeasonResponse"
-          }
-        }
-      },
       "UndoDuplicateResolutionRequest": {
         "type": "object",
         "description": "Body for `POST /admin/duplicates/undo`.",
@@ -19832,6 +21948,16 @@
         "in": "cookie",
         "name": "mariner_session",
         "description": "Opaque session token set as the `mariner_session` HttpOnly cookie by login, registration, or the OIDC callback."
+      },
+      "downloadReadiness": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Readiness bearer from a 202 download ticket response; only for the corresponding readiness GET."
+      },
+      "downloadTransfer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Transfer bearer from a 200 download ticket response; only for the corresponding attachment transfer."
       }
     }
   },

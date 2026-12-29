@@ -107,6 +107,18 @@ does not.
 Progress is also delivered over the event stream as `download.updated`, scoped
 to the account that owns the download.
 
+## Resuming a transfer
+
+**Planned for v0.5.0.** Clients that support verified transfers can resume
+an original file or a prepared copy after a server restart. The client
+requests a new ticket and compares the file's ETag with the saved one.
+If the file changed, discard the partial copy and start again. A `412`
+response means the saved version no longer matches.
+
+Deleting a prepared copy stops its transfers. Losing access to a library
+blocks new requests, and active transfers recheck access about every
+five seconds.
+
 ## Limits
 
 - One prepared copy is one transcode. On a small server, a download competes
