@@ -273,6 +273,13 @@ Errors use one envelope:
 - Use `GET /api/v1/items/{id}/technical-info` to see the same probe data the
   player uses.
 
+## Related series
+
+`GET /api/v1/shows/{id}/related` returns up to 20 show summaries in relevance
+order. Use the parent show ID for seasons and episodes. The response excludes
+the current series, duplicate provider matches and titles outside the viewer's
+access. An empty array indicates no qualifying matches.
+
 ## Artwork thumbnails
 
 Starting in 0.5.0, signed-in clients can append `?size=thumb` to item, show,

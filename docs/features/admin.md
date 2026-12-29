@@ -108,6 +108,11 @@ Related movies use the current match. Movies in the same franchise come
 first, followed by matches based on cast, cultural context and genres.
 Watched titles can appear, and equivalent editions share one result.
 
+Show, season and episode pages recommend other series across libraries the
+viewer can access. Shared lead actors, genres, original region, language and
+release year help rank matches. Repeated credits across episodes count once.
+The row stays hidden when there is no relevant match.
+
 Single-item and bulk enrichment are queued background jobs:
 
 - `GET /api/v1/admin/enrichment/pending` returns a page of items still waiting
