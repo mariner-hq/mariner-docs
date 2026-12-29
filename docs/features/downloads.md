@@ -117,7 +117,8 @@ response means the saved version no longer matches.
 
 For independent cancellation, send a fresh UUID in `X-Mariner-Download-Attempt`
 on the ticket request. Reuse it for retries and for `DELETE` on the same
-ticket URL. Retries can return different credentials with the same expiry.
+ticket URL. Retry sequentially. The original and latest retry credentials
+share the same expiry. Further retries leave open transfers running.
 A successful targeted cancellation blocks delayed requests for that attempt
 for 24 hours or until restart. Retry a `429` with backoff. Omitting the
 header on `DELETE` cancels every current ticket for that attachment in the
