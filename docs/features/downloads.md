@@ -120,7 +120,9 @@ on the ticket request. Reuse it for retries and for `DELETE` on the same
 ticket URL. Retry sequentially. The original and latest retry credentials
 share the same expiry. Further retries leave open transfers running.
 A successful targeted cancellation blocks delayed requests for that attempt
-for 24 hours or until restart. Retry a `429` with backoff. Omitting the
+for 24 hours or until restart. On `429`, wait at least the number of seconds
+in `Retry-After` and increase the delay on repeated failures. Capacity is
+shared, so the delay does not guarantee a free slot. Omitting the
 header on `DELETE` cancels every current ticket for that attachment in the
 session.
 
