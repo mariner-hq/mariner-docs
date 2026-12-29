@@ -12,6 +12,9 @@ another device. Once the newer player saves progress, the older player can
 keep playing but its saves no longer move your resume point. Pressing Play
 after a pause starts a new viewing session. Reconnecting leaves the playhead
 where it is. An offline save is discarded if the server progress has changed.
+If you open a title while offline, retry after reconnecting to start playback.
+Resuming near the credits after another device has finished the title keeps
+that completion. Restart the title to begin a rewatch.
 
 Progress saves start at 5%. At 95%, Mariner counts a completed play.
 Resetting progress removes the resume point and completion mark while keeping
