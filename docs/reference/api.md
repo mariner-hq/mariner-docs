@@ -273,6 +273,20 @@ Errors use one envelope:
 - Use `GET /api/v1/items/{id}/technical-info` to see the same probe data the
   player uses.
 
+## Artwork thumbnails
+
+Starting in 0.5.0, signed-in clients can append `?size=thumb` to item, show,
+season and person image requests. For example, `GET /api/v1/items/{id}/images/poster?size=thumb`
+returns a JPEG that fits within 320 × 480 pixels. Headshots fit within 192 × 288,
+and stills and backdrops within 640 × 360. Mariner preserves proportions and
+never enlarges the source.
+
+Thumbnail requests use locally available JPEG or PNG artwork. They return 404
+when unavailable, 503 when busy and 400 for an unknown size. Omit `size` for
+the original behavior. Older servers may ignore the parameter and return a
+full image or redirect, so clients should still enforce download limits and
+avoid forwarding credentials to other origins.
+
 ## Related
 
 - [Realtime events](./events.md)
