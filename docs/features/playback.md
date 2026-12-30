@@ -21,6 +21,13 @@ Resetting progress removes the resume point and completion mark while keeping
 your watch statistics. A rewatch can appear in Continue Watching and adds
 another play when you finish it.
 
+## Watch party synchronization
+
+**Planned for v0.5.0.** If the web player loses contact with the room, it
+tries to reconnect automatically. If you see a warning that playback may be
+out of sync, select **Try again** to refresh the room. You can keep watching
+while the player checks.
+
 ## The three paths
 
 | Path | What happens | Server cost |
