@@ -1,34 +1,26 @@
-# What's new in Mariner v0.4.0
+# What's new in Mariner v0.5.0
 
-Already running Mariner? [Back up your database](./backups.md) before
+Already running Mariner? [Back up your database](./backups.md) and save a copy of your configuration before
 upgrading. Follow the [Docker upgrade steps](./docker.md#upgrading) or
-install the [Linux binary](./binary.md). Migrations run at startup.
+install the [Linux or macOS binary](./binary.md). Migrations run at startup.
 Check `/api/v1/health/ready` and play a familiar title after the upgrade.
 
 ## For viewers
 
-- **Hearth** brings a new Home screen, palette themes and a guided tour.
-  The web interface supports English, French, German, Arabic, Spanish and
-  Portuguese. Arabic reads right to left. A profile choice takes priority
-  over browser language, then the server default.
-- **[HDR playback](../features/playback.md#hdr-and-sdr)** maps HDR video to SDR
-  by default when transcoding. The player shows the delivered range.
-- **[Bitmap subtitles](../features/subtitles.md)** let you watch a disc copy
-  with its original subtitle artwork, including in watch parties.
-- **[iPhone](./iphone.md)** has its own v1 release candidate. Connect with
-  your server account to watch, join a room or save a film for later.
+- **[Playback](../features/playback.md)** keeps progress in sync across devices.
+  Resetting progress preserves your lifetime play count. Finishing a rewatch adds a play.
+- **Recommendations** show related movies and series across libraries you can
+  access. Different editions of a film share one spot.
+- **[Watch parties](../features/watch-together.md)** retry missed room updates
+  after reconnecting. If the retries fail, you can retry manually while watching.
+- **[Downloads](../features/downloads.md)** can resume after a server restart
+  on clients that renew authorization and verify that the file is unchanged.
 
 ## For server owners
 
-- Docker now publishes Linux images for both amd64 and arm64. The
-  [v0.4.0 release](https://github.com/mariner-hq/mariner/releases/tag/v0.4.0)
-  includes a standalone x86_64 Linux GNU build.
-- [Libraries](./libraries.md) can have separate content and metadata languages.
-  Scans report conflicting episode numbers and gaps, and can reconnect moved
-  files to their watch history.
-- [Streaming settings](../reference/configuration.md#streaming) control how
-  long a stream can wait for a slot or stall. HLS can reuse completed output
-  and limit disk use per session and across the cache.
-- [Native clients](../reference/api.md#using-the-session) can send bearer
-  tokens. If sign-in fails behind a proxy, check the public URL and
-  [HTTPS configuration](./remote-access.md).
+- [Replacing a metadata match](../features/admin.md) clears old provider
+  details and preserves local edits, favorites and playback history.
+- Monthly play totals reconstructed from older history are approximate.
+- Docker’s `latest` tag follows stable releases. Pin `0.5.0` to choose when to upgrade.
+- The [release page](https://github.com/mariner-hq/mariner/releases/tag/v0.5.0)
+  includes six standalone builds, checksums, signatures and a software bill of materials.

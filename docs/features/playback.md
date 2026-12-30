@@ -7,7 +7,7 @@ wrong.
 
 ## Resume across devices
 
-**Planned for v0.5.0.** Opening a title does not take over progress from
+**Since v0.5.0.** Opening a title does not take over progress from
 another device. Once the newer player saves progress, the older player can
 keep playing but its saves no longer move your resume point. Pressing Play
 after a pause starts a new viewing session. Reconnecting leaves the playhead
@@ -23,7 +23,7 @@ another play when you finish it.
 
 ## Watch party synchronization
 
-**Planned for v0.5.0.** If the web player loses contact with the room, it
+**Since v0.5.0.** If the web player loses contact with the room, it
 tries to reconnect automatically. If you see a warning that playback may be
 out of sync, select **Try again** to refresh the room. You can keep watching
 while the player checks.

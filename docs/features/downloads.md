@@ -109,7 +109,7 @@ to the account that owns the download.
 
 ## Resuming a transfer
 
-**Planned for v0.5.0.** Clients that support verified transfers can resume
+**Since v0.5.0.** Clients that support verified transfers can resume
 an original file or a prepared copy after a server restart. The client
 requests a new ticket and compares the file's ETag with the saved one.
 If the file changed, discard the partial copy and start again. A `412`

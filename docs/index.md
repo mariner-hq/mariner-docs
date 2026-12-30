@@ -14,7 +14,7 @@ hero:
       text: Start with Docker
       link: /guide/quick-start
     - theme: alt
-      text: What's new in v0.4.0
+      text: What's new in v0.5.0
       link: /guide/release
     - theme: alt
       text: iPhone v1 RC

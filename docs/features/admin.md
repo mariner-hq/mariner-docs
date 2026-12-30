@@ -97,7 +97,7 @@ Configure the ages under `[metadata_refresh]`; see the
 A manual match can search a provider by title or take a provider id directly.
 Applying a match writes the metadata and survives a rescan.
 
-**Planned for v0.5.0.** Applying a replacement clears obsolete provider
+**Since v0.5.0.** Applying a replacement clears obsolete provider
 details and links while keeping your edits, favorites and playback history.
 For shows, Mariner checks all seasons first. A failed season lookup leaves
 the previous match intact. Episodes absent from the new match stay accessible

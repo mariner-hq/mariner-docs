@@ -11,7 +11,7 @@
 
 Everything you need to install, configure and use Mariner, from your first library to running a server for an entire household.
 
-**Current documentation:** Server v0.4.0 · iPhone v1 RC
+**Current documentation:** Server v0.5.0 · iPhone v1 RC
 
 ## Where would you like to start?
 
