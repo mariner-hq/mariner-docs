@@ -20,7 +20,7 @@ It contains:
 - `mariner`, the server binary.
 - `web/dist/`, the built web client. It is served at `/` when it sits next to
   the binary.
-- `openapi/spec.json`, the API contract.
+- `spec.json`, the API contract at the root of the extracted directory.
 - `README.txt` with the quick start and the ffmpeg requirement.
 - `LICENSE-MIT` and `LICENSE-APACHE`.
 
