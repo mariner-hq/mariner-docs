@@ -38,6 +38,7 @@ export default defineConfig({
           { text: 'Quick start', link: '/guide/quick-start' },
           { text: 'What’s new in v0.4.0', link: '/guide/release' },
           { text: 'Watch on iPhone', link: '/guide/iphone' },
+          { text: 'Watch on Samsung and LG TVs', link: '/guide/smart-tv' },
           { text: 'First run', link: '/guide/first-run' },
           { text: 'Libraries and scanning', link: '/guide/libraries' },
         ],
@@ -45,6 +46,8 @@ export default defineConfig({
       {
         text: 'Install and operate',
         items: [
+          { text: 'LG webOS preview', link: '/guide/lg-webos' },
+          { text: 'Samsung Tizen preview', link: '/guide/samsung-tizen' },
           { text: 'Docker', link: '/guide/docker' },
           { text: 'Single binary', link: '/guide/binary' },
           { text: 'Configuration', link: '/guide/configuration' },
@@ -75,6 +78,8 @@ export default defineConfig({
         items: [
           { text: 'Configuration reference', link: '/reference/configuration' },
           { text: 'Supported media', link: '/reference/media' },
+          { text: 'TV compatibility', link: '/reference/tv-compatibility' },
+          { text: 'Privacy on a shared TV', link: '/reference/tv-privacy' },
           { text: 'Metadata providers', link: '/reference/metadata' },
           { text: 'API overview', link: '/reference/api' },
           { text: 'Realtime events', link: '/reference/events' },

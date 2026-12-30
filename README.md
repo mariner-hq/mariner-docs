@@ -20,7 +20,7 @@ Everything you need to install, configure and use Mariner, from your first libra
 | **I'm new to Mariner** | [Introduction](docs/guide/introduction.md) · [Quick start](docs/guide/quick-start.md) · [First run](docs/guide/first-run.md) |
 | **I'm setting up a server** | [Docker](docs/guide/docker.md) · [Standalone binary](docs/guide/binary.md) · [Configuration](docs/guide/configuration.md) |
 | **I'm organising my library** | [Libraries](docs/guide/libraries.md) · [Metadata](docs/reference/metadata.md) · [Supported media](docs/reference/media.md) |
-| **I want to watch** | [Playback](docs/features/playback.md) · [iPhone](docs/guide/iphone.md) · [Downloads](docs/features/downloads.md) · [Watch together](docs/features/watch-together.md) |
+| **I want to watch** | [Playback](docs/features/playback.md) · [iPhone](docs/guide/iphone.md) · [Samsung and LG TVs](docs/guide/smart-tv.md) · [Downloads](docs/features/downloads.md) · [Watch together](docs/features/watch-together.md) |
 | **I'm maintaining a server** | [Remote access](docs/guide/remote-access.md) · [Backups](docs/guide/backups.md) · [Troubleshooting](docs/guide/troubleshooting.md) |
 | **I'm building something** | [API reference](docs/reference/api.md) · [OpenAPI](docs/public/openapi/spec.json) · [Realtime events](docs/reference/events.md) |
 

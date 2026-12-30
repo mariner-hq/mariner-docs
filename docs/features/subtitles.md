@@ -1,5 +1,7 @@
 # Subtitles
 
+On Samsung and LG TVs, see [choosing and previewing subtitles](../guide/smart-tv.md#subtitles).
+
 Mariner finds subtitles inside your files and beside them, converts text
 formats to WebVTT, and can search public providers when a track is missing.
 

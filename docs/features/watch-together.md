@@ -1,5 +1,7 @@
 # Watch together
 
+For remote controls and shared subtitles, see [Watch Together on TV](../guide/smart-tv.md#watch-together).
+
 Watch together is a server-authoritative party. Everyone watches the same
 stream at the same position, and anyone can pause, resume, or seek. There is no
 host role: the party itself is the source of truth.

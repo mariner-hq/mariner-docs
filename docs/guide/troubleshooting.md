@@ -1,5 +1,7 @@
 # Troubleshooting
 
+For Samsung Tizen or LG webOS, start with [TV connection and playback issues](./smart-tv.md#troubleshooting).
+
 Start with the three checks that answer most questions:
 
 ```bash

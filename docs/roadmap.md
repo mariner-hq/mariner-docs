@@ -4,6 +4,8 @@
 is a v1 release candidate. Mac and Apple TV clients are planned. The items below
 are priorities, not release dates.
 
+[Samsung Tizen and LG webOS clients](./guide/smart-tv.md) are in development preview.
+
 ## Table stakes
 
 **Goal:** get from a folder of media to a film playing on your screen.

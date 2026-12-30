@@ -1,5 +1,8 @@
 # Playback and streaming
 
+Using a Samsung or LG TV? See [TV playback controls](../guide/smart-tv.md#playback)
+and [TV compatibility](../reference/tv-compatibility.md) for the HLS preview.
+
 The Mariner player tries the cheapest path that works and never asks you to
 choose a quality profile. This page explains what it does with a file and why,
 so you can predict the behaviour and diagnose the rare case where it goes
