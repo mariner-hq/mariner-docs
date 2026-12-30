@@ -3784,6 +3784,13 @@
           },
           "429": {
             "description": "Capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3858,6 +3865,13 @@
           },
           "429": {
             "description": "Cancellation record capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -3976,6 +3990,13 @@
           },
           "429": {
             "description": "Capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4220,6 +4241,13 @@
           },
           "429": {
             "description": "Capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5328,6 +5356,13 @@
           },
           "429": {
             "description": "Capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5402,6 +5437,13 @@
           },
           "429": {
             "description": "Cancellation record capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5520,6 +5562,13 @@
           },
           "429": {
             "description": "Capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -5764,6 +5813,13 @@
           },
           "429": {
             "description": "Capacity reached; retry with backoff",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -6151,14 +6207,45 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "thumb: JPEG from JPEG/PNG, fit within 320x480 (poster) or 640x360 (still/backdrop), no upscale or redirect. Omit for original.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArtworkSize"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Image bytes (cached or freshly fetched)"
+            "description": "JPEG thumbnail or original image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              },
+              "image/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              }
+            }
           },
           "302": {
             "description": "Redirect to the origin URL (no cached copy yet)"
+          },
+          "400": {
+            "description": "Invalid size or kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -6172,6 +6259,16 @@
           },
           "404": {
             "description": "No artwork of this kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Cache unavailable or thumbnail queue full",
             "content": {
               "application/json": {
                 "schema": {
@@ -10182,14 +10279,45 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "thumb: JPEG from JPEG/PNG, fit within 192x288, no upscale or redirect. Omit for original.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArtworkSize"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Image bytes (cached or freshly fetched)"
+            "description": "JPEG thumbnail or original image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              },
+              "image/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              }
+            }
           },
           "302": {
             "description": "Redirect to the origin URL (no cached copy yet)"
+          },
+          "400": {
+            "description": "Invalid size or kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -10203,6 +10331,16 @@
           },
           "404": {
             "description": "No headshot for this person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Cache unavailable or thumbnail queue full",
             "content": {
               "application/json": {
                 "schema": {
@@ -10513,14 +10651,45 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "thumb: JPEG from JPEG/PNG, fit within 320x480 (poster) or 640x360 (backdrop), no upscale or redirect. Omit for original.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArtworkSize"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Image bytes (cached or freshly fetched)"
+            "description": "JPEG thumbnail or original image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              },
+              "image/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              }
+            }
           },
           "302": {
             "description": "Redirect to the origin URL (no cached copy yet)"
+          },
+          "400": {
+            "description": "Invalid size or kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -10534,6 +10703,16 @@
           },
           "404": {
             "description": "No artwork of this kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Cache unavailable or thumbnail queue full",
             "content": {
               "application/json": {
                 "schema": {
@@ -12255,14 +12434,45 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "thumb: JPEG from JPEG/PNG, fit within 320x480 (poster) or 640x360 (backdrop), no upscale or redirect. Omit for original.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArtworkSize"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Image bytes (cached or freshly fetched)"
+            "description": "JPEG thumbnail or original image",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              },
+              "image/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtworkBytes"
+                }
+              }
+            }
           },
           "302": {
             "description": "Redirect to the origin URL (no cached copy yet)"
+          },
+          "400": {
+            "description": "Invalid size or kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -12276,6 +12486,16 @@
           },
           "404": {
             "description": "No artwork of this kind",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Cache unavailable or thumbnail queue full",
             "content": {
               "application/json": {
                 "schema": {
@@ -12338,6 +12558,81 @@
           },
           "404": {
             "description": "Show not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shows/{id}/related": {
+      "get": {
+        "tags": [
+          "shows"
+        ],
+        "summary": "Up to twenty related series in relevance order, across visible libraries.",
+        "operationId": "related_shows",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Source show id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShowSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Show unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -14277,6 +14572,17 @@
             "type": "string"
           }
         }
+      },
+      "ArtworkBytes": {
+        "type": "string",
+        "format": "binary",
+        "description": "Encoded image bytes in the response media type."
+      },
+      "ArtworkSize": {
+        "type": "string",
+        "enum": [
+          "thumb"
+        ]
       },
       "AudioTrackResponse": {
         "type": "object",
