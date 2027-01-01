@@ -25,6 +25,11 @@ live.
 A client never sends its position. It sends an intent: play, pause, or seek.
 The server updates the shared timeline and broadcasts it to the room.
 
+After reconnecting, the Web player checks the current room state. If that
+request fails temporarily, it retries after 1, 2, 4 and 8 seconds. This lets
+the player catch a missed pause even when nobody presses another control.
+Leaving the room cancels recovery.
+
 - While playing, the server sends a heartbeat once per second. A client only
   corrects itself when it drifts more than 2.5 seconds from the shared
   position.

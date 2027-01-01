@@ -97,6 +97,22 @@ Configure the ages under `[metadata_refresh]`; see the
 A manual match can search a provider by title or take a provider id directly.
 Applying a match writes the metadata and survives a rescan.
 
+**Since v0.5.0.** Applying a replacement clears obsolete provider
+details and links while keeping your edits, favorites and playback history.
+For shows, Mariner checks all seasons first. A failed season lookup leaves
+the previous match intact. Episodes absent from the new match stay accessible
+under their filenames and appear in Needs review. If an NFO file controls
+the title, correct or remove that file before applying a conflicting match.
+
+Related movies use the current match. Movies in the same franchise come
+first, followed by matches based on cast, cultural context and genres.
+Watched titles can appear, and equivalent editions share one result.
+
+Show, season and episode pages recommend other series across libraries the
+viewer can access. Shared lead actors, genres, original region, language and
+release year help rank matches. Repeated credits across episodes count once.
+The row stays hidden when there is no relevant match.
+
 Single-item and bulk enrichment are queued background jobs:
 
 - `GET /api/v1/admin/enrichment/pending` returns a page of items still waiting

@@ -1,6 +1,6 @@
 # Single binary
 
-The single binary is the minimal-footprint path: one Linux executable plus the
+The single binary is the minimal-footprint path: one Linux or macOS executable plus the
 web client, with one external requirement: ffmpeg and ffprobe must be on
 `PATH`.
 
@@ -9,7 +9,7 @@ web client, with one external requirement: ffmpeg and ffprobe must be on
 A release tarball named like:
 
 ```
-mariner-v0.4.0-x86_64-linux-gnu.tar.gz
+mariner-v0.5.0-x86_64-linux-gnu.tar.gz
 ```
 
 Artifact names drop the Rust vendor component, so `x86_64-unknown-linux-gnu`
@@ -20,16 +20,16 @@ It contains:
 - `mariner`, the server binary.
 - `web/dist/`, the built web client. It is served at `/` when it sits next to
   the binary.
-- `openapi/spec.json`, the API contract.
+- `spec.json`, the API contract at the root of the extracted directory.
 - `README.txt` with the quick start and the ffmpeg requirement.
 - `LICENSE-MIT` and `LICENSE-APACHE`.
 
 Verify the checksum before running it:
 
 ```bash
-curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.4.0/mariner-v0.4.0-x86_64-linux-gnu.tar.gz
-curl -LO https://github.com/mariner-hq/mariner/releases/download/v0.4.0/mariner-v0.4.0-x86_64-linux-gnu.tar.gz.sha256
-sha256sum -c mariner-v0.4.0-x86_64-linux-gnu.tar.gz.sha256
+curl -fLO https://github.com/mariner-hq/mariner/releases/download/v0.5.0/mariner-v0.5.0-x86_64-linux-gnu.tar.gz
+curl -fLO https://github.com/mariner-hq/mariner/releases/download/v0.5.0/mariner-v0.5.0-x86_64-linux-gnu.tar.gz.sha256
+sha256sum -c mariner-v0.5.0-x86_64-linux-gnu.tar.gz.sha256
 ```
 
 Each artifact also has a sidecar `.sha256` file.
@@ -66,15 +66,14 @@ encoders in your build: `h264_nvenc`, `h264_vaapi`, `h264_qsv`, and so on.
 | `x86_64-apple-darwin` | `x86_64-apple-darwin` | dynamic | macOS, built on a macOS host |
 | `aarch64-apple-darwin` | `aarch64-apple-darwin` | dynamic | Apple Silicon, built on a macOS host |
 
-The [v0.4.0 release](https://github.com/mariner-hq/mariner/releases/tag/v0.4.0)
-provides `x86_64-linux-gnu`. The table lists build targets, not six downloads
-for this release. For Linux ARM64, use [Docker](./docker.md) or build from source.
+The [v0.5.0 release](https://github.com/mariner-hq/mariner/releases/tag/v0.5.0)
+provides all six targets. The example below uses Linux x86_64 with glibc.
 
 ## Run it
 
 ```bash
-tar xzf mariner-v0.4.0-x86_64-linux-gnu.tar.gz
-cd mariner-v0.4.0-x86_64-linux-gnu
+tar xzf mariner-v0.5.0-x86_64-linux-gnu.tar.gz
+cd mariner-v0.5.0-x86_64-linux-gnu
 ./mariner
 ```
 

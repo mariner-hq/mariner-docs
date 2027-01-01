@@ -1,6 +1,6 @@
 # Roadmap
 
-[Server v0.4.0](./guide/release.md) is available. The [iPhone app](./guide/iphone.md)
+[Server v0.5.0](./guide/release.md) is available. The [iPhone app](./guide/iphone.md)
 is a v1 release candidate. Mac and Apple TV clients are planned. The items below
 are priorities, not release dates.
 

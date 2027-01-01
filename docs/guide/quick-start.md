@@ -11,7 +11,7 @@ Create a `compose.yaml`:
 ```yaml
 services:
   mariner:
-    image: ghcr.io/mariner-hq/mariner-app:0.4.0
+    image: ghcr.io/mariner-hq/mariner-app:0.5.0
     container_name: mariner
     ports:
       - "7797:7797"

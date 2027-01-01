@@ -8,6 +8,29 @@ choose a quality profile. This page explains what it does with a file and why,
 so you can predict the behaviour and diagnose the rare case where it goes
 wrong.
 
+## Resume across devices
+
+**Since v0.5.0.** Opening a title does not take over progress from
+another device. Once the newer player saves progress, the older player can
+keep playing but its saves no longer move your resume point. Pressing Play
+after a pause starts a new viewing session. Reconnecting leaves the playhead
+where it is. An offline save is discarded if the server progress has changed.
+If you open a title while offline, retry after reconnecting to start playback.
+Resuming near the credits after another device has finished the title keeps
+that completion. Restart the title to begin a rewatch.
+
+Progress saves start at 5%. At 95%, Mariner counts a completed play.
+Resetting progress removes the resume point and completion mark while keeping
+your watch statistics. A rewatch can appear in Continue Watching and adds
+another play when you finish it.
+
+## Watch party synchronization
+
+**Since v0.5.0.** If the web player loses contact with the room, it
+tries to reconnect automatically. If you see a warning that playback may be
+out of sync, select **Try again** to refresh the room. You can keep watching
+while the player checks.
+
 ## The three paths
 
 | Path | What happens | Server cost |
