@@ -77,6 +77,11 @@ restart the stream. If a jump fails before playback resumes, retry returns
 to the requested time. Pressing Pause or Play/Pause while the stream loads or leaving
 the app keeps the video paused until you press Play. Seeking, selecting
 a chapter or skipping an intro while paused also preserves the pause.
+The TV uses buffered video first. For longer jumps it can fetch segments
+from the same stream. A jump outside the available stream can take longer.
+After sleep, press Play to continue. If the TV lost the stream, the app
+tries to reconnect once at your last position before offering **Try again**.
+
 Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
 quality as bandwidth changes. Back closes an open menu or stops playback.
@@ -128,11 +133,22 @@ Open **TV guide** in your profile for remote shortcuts. **Easy reading**
 enlarges titles, descriptions and profile text on this TV. The setting
 applies to everyone using the TV and stays local.
 
+Highlight a built-in theme to preview its colors while browsing. Press
+Select to save it to your profile or Back to cancel. Custom server themes
+use Mariner Dark on the TV. Playback and Watch Together keep their own
+colors and support high contrast.
+
 ## Watch Together
 
 Choose **Watch Together** in the top navigation. Select **Create party**
 to pick from Home, browse movies and series, or search for a title.
 You can also create a party from a movie or episode’s details.
+
+If you're already in the room on a computer, select the same room on
+the TV without leaving on the computer first. Both devices share one
+seat, so you still need another account to start. Leaving the room on
+the computer can remove that shared seat. Back on the TV disconnects
+only the TV when it joined through an existing seat.
 
 Ask friends on the same server to open **Watch Together** and select
 **Join** on your room. The directory checks for new rooms every 15 seconds
