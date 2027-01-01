@@ -141,8 +141,9 @@ Open **TV guide** in your profile for remote shortcuts. **Easy reading**
 enlarges titles, descriptions and profile text on this TV. The setting
 applies to everyone using the TV and stays local.
 
-Highlight a built-in theme to preview its colors while browsing. Press
-Select to save it to your profile or Back to cancel. Custom server themes
+In **Theme**, press Up or Down to compare color samples. The sailboat
+illustration changes with the highlighted theme. Press Select to save
+it to your profile or Back to cancel. Custom server themes
 use Mariner Dark on the TV. Playback and Watch Together keep their own
 colors and support high contrast.
 
