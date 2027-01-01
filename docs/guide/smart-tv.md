@@ -77,10 +77,13 @@ restart the stream. If a jump fails before playback resumes, retry returns
 to the requested time. Pressing Pause or Play/Pause while the stream loads or leaving
 the app keeps the video paused until you press Play. Seeking, selecting
 a chapter or skipping an intro while paused also preserves the pause.
-The TV uses buffered video first. For longer jumps it can fetch segments
+Forward and Rewind move ten seconds per press. The TV uses buffered
+video first. For longer jumps it can fetch segments
 from the same stream. A jump outside the available stream can take longer.
-After sleep, press Play to continue. If the TV lost the stream, the app
-tries to reconnect once at your last position before offering **Try again**.
+While paused, the app checks in with the server to keep the stream available.
+After sleep, press Play once to continue. If the TV lost the stream, the app
+tries to reconnect at your last position. Playback can take a few seconds
+to resume. **Try again** is available if recovery fails or stalls.
 
 Press Down from the playback buttons to change speed or choose
 from the stream's available quality levels. Auto lets the player adjust
@@ -112,9 +115,14 @@ episode offers Resume and Start over. Selecting an explicit Resume or
 Start over button on Home or in details goes straight to playback.
 Series and season pages offer the matching episode
 from Continue Watching or Up Next, falling back to the first available
-episode for a new series. When enabled in viewer preferences,
-autoplay offers a countdown at the end of an episode. Press Back, Pause or
-Play/Pause to cancel.
+episode for a new series.
+
+In your profile, **Autoplay next episode** controls whether the next
+episode starts automatically. Set **Countdown** to 0–30 seconds. Zero
+starts the next episode immediately. Otherwise the bar fills as the seconds
+count down. Press Back, Pause or Play/Pause to cancel. When autoplay is
+off or no next episode is available, **When playback ends without autoplay**
+lets you stay on the end screen, return Home or open details.
 
 ## Profiles
 
