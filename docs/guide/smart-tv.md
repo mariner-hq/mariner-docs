@@ -72,7 +72,8 @@ returns focus to that rule.
 Play or resume video through Mariner's HLS service. Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
 to jump. The timeline shows buffered video, chapter names and preview images
-when available. If playback stalls for eight seconds, **Try again** lets you
+when available. A centered Mariner lighthouse appears while video loads
+or buffers, including in Watch Together. If playback stalls for eight seconds, **Try again** lets you
 restart the stream. If a jump fails before playback resumes, retry returns
 to the requested time. Pressing Pause or Play/Pause while the stream loads or leaving
 the app keeps the video paused until you press Play. Seeking, selecting
