@@ -69,7 +69,14 @@ returns focus to that rule.
 
 ## Playback
 
-Play or resume video through Mariner's HLS service. Press Up from the
+In development builds, the TV can play compatible SDR movies and episodes
+directly. If the TV supports the video and audio but needs a different
+container, Mariner can repackage them as MP4 without re-encoding. Both
+options require HTTPS, playback grants and versioned playback sync.
+Older servers and Watch Together use HLS. If native delivery fails, the
+TV can switch to HLS at your current position.
+
+Press Up from the
 player controls to scrub, Left or Right to preview a position, and Select
 to jump. The timeline shows buffered video, chapter names and preview images
 when available. A centered Mariner lighthouse appears while video loads
@@ -196,7 +203,7 @@ recover at the current position. The label cannot confirm the panel mode.
 
 On servers with playback sync, **Clear viewing progress** removes a movie
 or episode's resume point and watched status while keeping lifetime statistics.
-Direct play is pending. On servers with playback sync, an older player stops
+On servers with playback sync, an older player stops
 saving progress when a newer session takes over. If a save loses its
 connection, the TV confirms that save on the next attempt before sending
 a newer position. If you leave during an outage, the TV retries an unconfirmed

@@ -27,12 +27,14 @@ See [deployment checks](https://github.com/mariner-hq/mariner-tv-web-clients/blo
 ## Playback and optional features
 
 The preview streams movies and episodes via HLS and requires Media Source
-Extensions. Direct play, offline downloads and parental PIN unlocking are
+Extensions. Development builds can also use Direct Play or MP4 remux
+for compatible solo titles over HTTPS. Offline downloads and parental PIN unlocking are
 unavailable. The server enforces the profile's rating limit.
 
 | When the server lacks… | What happens on TV |
 | --- | --- |
 | Device pairing | Use your username and password. |
+| Playback grants or versioned playback sync | Solo playback uses HLS. |
 | HLS audio selection | Playback uses the default audio track. |
 | HDR output | Playback stays in SDR. |
 | Ranked recommendations | The TV looks for titles in the same genre when possible. |
